@@ -1,0 +1,114 @@
+﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Entities;
+using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Mono;
+using Assets._Project.Develop.Runtime.Gameplay.Features.ApplyDamage;
+using Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle;
+using Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature;
+using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using Assets._Project.Develop.Runtime.Utilities.Conditions;
+using Assets._Project.Develop.Runtime.Utilities.Reactive;
+using UnityEngine;
+
+namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
+{
+    public class EntitiesFactory
+    {
+        private readonly EntitiesLifeContext _entitiesLifeContext;
+        private readonly MonoEntitiesFactory _monoEntitiesFactory;
+
+        public EntitiesFactory(DIContainer container)
+        {
+            _entitiesLifeContext = container.Resolve<EntitiesLifeContext>();
+            _monoEntitiesFactory = container.Resolve<MonoEntitiesFactory>();
+        }
+
+        public Entity CreateBuilding(Vector3 position, float health)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, "Entities/Building");
+
+            AddHealthComponents(entity, health);
+            AddHealthSystems(entity);
+
+            return entity;
+        }
+
+        public Entity CreateEnemy(Vector3 position, EnemyConfig config)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            AddHealthComponents(entity, config.MaxHealth);
+            AddMovementComponents(entity, config.MoveSpeed);
+            AddExplosionComponents(entity, config.ExplosionDamage);
+
+            entity.MustDie.Add(
+                new FuncCondition(() => entity.HasExploded.Value));
+
+            ICompositeCondition mustSelfRelease = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value));
+
+            entity.AddMustSelfRelease(mustSelfRelease);
+
+            entity.AddSystem(new RigidbodyMovementSystem());
+
+            AddHealthSystems(entity);
+
+            entity.AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
+
+            return entity;
+        }
+
+        private void AddMovementComponents(Entity entity, float moveSpeed)
+        {
+            entity
+                .AddMoveDirection()
+                .AddMoveSpeed(new ReactiveVariable<float>(moveSpeed))
+                .AddIsMoving();
+
+            ICompositeCondition canMove = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value == false));
+
+            entity.AddCanMove(canMove);
+        }
+
+        private void AddExplosionComponents(Entity entity, float damage)
+        {
+            entity
+                .AddExplosionDamage(new ReactiveVariable<float>(damage))
+                .AddHasExploded();
+        }
+
+        private void AddHealthComponents(Entity entity, float maxHealth)
+        {
+            entity
+                .AddMaxHealth(new ReactiveVariable<float>(maxHealth))
+                .AddCurrentHealth(new ReactiveVariable<float>(maxHealth))
+
+                .AddIsDead()
+
+                .AddTakeDamageRequest()
+                .AddTakeDamageEvent();
+
+            ICompositeCondition mustDie = new CompositeCondition(LogicOperations.Or)
+                .Add(new FuncCondition(() => entity.CurrentHealth.Value <= 0));
+
+            ICompositeCondition canApplyDamage = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value == false));
+
+            entity
+                .AddMustDie(mustDie)
+                .AddCanApplyDamage(canApplyDamage);
+        }
+
+        private void AddHealthSystems(Entity entity)
+        {
+            entity
+                .AddSystem(new ApplyDamageSystem())
+                .AddSystem(new DeathSystem());
+        }
+
+        private Entity CreateEmpty() => new Entity();
+    }
+}

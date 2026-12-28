@@ -1,5 +1,4 @@
-﻿
-using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
+﻿using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +8,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace Assets._Project.Develop.Editor
+namespace Assets._Project.Editor
 {
     public class EntityAPIGenerator
     {
