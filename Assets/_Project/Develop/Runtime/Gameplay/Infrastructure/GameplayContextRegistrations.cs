@@ -5,7 +5,10 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using Assets._Project.Develop.Runtime.Utilities.AssetsManagement;
 using Assets._Project.Develop.Runtime.Utilities.ConfigsManagement;
 using UnityEngine;
@@ -31,8 +34,12 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             container.RegisterAsSingle(CreateAIBrainsContext);
 
             container.RegisterAsSingle(CreateEnemiesFactory);
+            container.RegisterAsSingle(CreateWavesFactory);
+
+            container.RegisterAsSingle(CreateWaveProviderService);
 
             container.RegisterAsSingle(CreateExplosionService);
+            container.RegisterAsSingle(CreateMinePlacementService);
         }
 
         private static LevelConfig GetLevelConfig(DIContainer container, GameplayInputArgs args)
@@ -96,10 +103,31 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             return new EnemiesFactory(container);
         }
 
+        private static WavesFactory CreateWavesFactory(DIContainer container)
+        {
+            return new WavesFactory(container);
+        }
+
+        private static WaveProviderService CreateWaveProviderService(DIContainer container)
+        {
+            return new WaveProviderService(
+                container.Resolve<LevelConfig>(),
+                container.Resolve<WavesFactory>());
+        }
+
         private static ExplosionService CreateExplosionService(DIContainer container)
         {
             return new ExplosionService(
                 container.Resolve<CollidersRegistryService>());
+        }
+
+        private static MinePlacementService CreateMinePlacementService(DIContainer container)
+        {
+            return new MinePlacementService(
+                container.Resolve<EntitiesFactory>(),
+                container.Resolve<EntitiesLifeContext>(),
+                container.Resolve<WalletService>(),
+                container.Resolve<LevelConfig>().MineConfig);
         }
     }
 }

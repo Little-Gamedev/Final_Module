@@ -1,5 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Entities;
 using Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions;
+using Assets._Project.Develop.Runtime.Configs.Gameplay.Waves;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets._Project.Develop.Runtime.Configs.Gameplay.Levels
@@ -14,5 +16,9 @@ namespace Assets._Project.Develop.Runtime.Configs.Gameplay.Levels
         [field: SerializeField] public ExplosionConfig PlayerExplosionConfig { get; private set; }
 
         [field: SerializeField] public MineConfig MineConfig { get; private set; }
+
+        [SerializeField] private List<WaveConfig> _waveConfigs = new();
+
+        public IReadOnlyList<WaveConfig> WaveConfigs => _waveConfigs;
     }
 }

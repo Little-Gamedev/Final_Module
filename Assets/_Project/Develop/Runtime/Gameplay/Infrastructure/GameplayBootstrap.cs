@@ -2,9 +2,9 @@
 using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
-using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
@@ -24,6 +24,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
         private GroundClickService _groundClickService;
         private ExplosionService _explosionService;
+        private WaveProviderService _waveProviderService;
 
         private ExplosionConfig _playerExplosionConfig;
 
@@ -52,6 +53,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             _groundClickService = _container.Resolve<GroundClickService>();
             _explosionService = _container.Resolve<ExplosionService>();
+            _waveProviderService = _container.Resolve<WaveProviderService>();
 
             yield break;
         }
@@ -59,7 +61,6 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         public override void Run()
         {
             EntitiesFactory entitiesFactory = _container.Resolve<EntitiesFactory>();
-            EnemiesFactory enemiesFactory = _container.Resolve<EnemiesFactory>();
 
             LevelConfig levelConfig = _container.Resolve<LevelConfig>();
 
@@ -71,10 +72,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             _entitiesLifeContext.Add(_building);
 
-            enemiesFactory.Create(
-                new Vector3(8, 0, 0),
-                levelConfig.EnemyConfig,
-                _building);
+            StartNextWave();
         }
 
         private void Update()
@@ -83,17 +81,49 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             _brainsContext?.Update(Time.deltaTime);
             _entitiesLifeContext?.Update(Time.deltaTime);
+
+            ProcessWave();
         }
 
         private void ProcessPlayerInput()
         {
-            if (_building == null || _building.IsDead.Value)
+            if (_waveProviderService == null || _waveProviderService.InProcess == false)
+                return;
+
+            if (_building.IsDead.Value)
                 return;
 
             if (_groundClickService.TryGetClickPosition(out Vector3 position) == false)
                 return;
 
             _explosionService.Explode(position, _playerExplosionConfig);
+        }
+
+        private void ProcessWave()
+        {
+            if (_waveProviderService == null || _waveProviderService.InProcess == false)
+                return;
+
+            if (_building.IsDead.Value || _building.CurrentHealth.Value <= 0)
+            {
+                _waveProviderService.CleanupCurrent();
+
+                return;
+            }
+
+            _waveProviderService.UpdateCurrent(Time.deltaTime);
+
+            if (_waveProviderService.CurrentWaveResult.Value != WaveResults.Completed)
+                return;
+
+            if (_waveProviderService.HasNextWave())
+                StartNextWave();
+        }
+
+        private void StartNextWave()
+        {
+            _waveProviderService.SwitchToNext(_building);
+            _waveProviderService.StartCurrent();
         }
     }
 }
