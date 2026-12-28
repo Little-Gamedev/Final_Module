@@ -5,7 +5,12 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
+using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
+using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
+using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
+using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 using System;
 using System.Collections.Generic;
 
@@ -20,7 +25,49 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _container = container;
         }
 
-        public GameplayStateMachine CreateCoreLoopState(Entity building)
+        public GameplayStateMachine CreateGameplayStateMachine(Entity building)
+        {
+            WaveProviderService waveProviderService =
+                _container.Resolve<WaveProviderService>();
+
+            GameplayStateMachine coreLoopState = CreateCoreLoopState(building);
+
+            DefeatState defeatState = CreateDefeatState();
+            WinState winState = CreateWinState();
+
+            FuncCondition buildingDestroyedCondition = new FuncCondition(() =>
+                building.IsDead.Value || building.CurrentHealth.Value <= 0);
+
+            ICompositeCondition coreLoopToWinStateCondition = new CompositeCondition()
+                .Add(new FuncCondition(() =>
+                    waveProviderService.CurrentWaveNumber.Value > 0))
+                .Add(new FuncCondition(() =>
+                    waveProviderService.CurrentWaveResult.Value == WaveResults.Completed))
+                .Add(new FuncCondition(() =>
+                    waveProviderService.HasNextWave() == false))
+                .Add(new FuncCondition(() =>
+                    buildingDestroyedCondition.Evaluate() == false));
+
+            GameplayStateMachine gameplayCycle = new GameplayStateMachine();
+
+            gameplayCycle.AddState(coreLoopState);
+            gameplayCycle.AddState(defeatState);
+            gameplayCycle.AddState(winState);
+
+            gameplayCycle.AddTransition(
+                coreLoopState,
+                defeatState,
+                buildingDestroyedCondition);
+
+            gameplayCycle.AddTransition(
+                coreLoopState,
+                winState,
+                coreLoopToWinStateCondition);
+
+            return gameplayCycle;
+        }
+
+        private GameplayStateMachine CreateCoreLoopState(Entity building)
         {
             LevelConfig levelConfig = _container.Resolve<LevelConfig>();
 
@@ -84,6 +131,28 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             return new RestState(
                 _container.Resolve<GroundClickService>(),
                 _container.Resolve<MinePlacementService>());
+        }
+
+        private WinState CreateWinState()
+        {
+            return new WinState(
+                _container.Resolve<IInputService>(),
+                _container.Resolve<GameStatsService>(),
+                _container.Resolve<WalletService>(),
+                _container.Resolve<LevelConfig>().VictoryGoldReward,
+                _container.Resolve<PlayerDataProvider>(),
+                _container.Resolve<SceneSwitcherService>(),
+                _container.Resolve<ICoroutinesPerformer>());
+        }
+
+        private DefeatState CreateDefeatState()
+        {
+            return new DefeatState(
+                _container.Resolve<IInputService>(),
+                _container.Resolve<GameStatsService>(),
+                _container.Resolve<PlayerDataProvider>(),
+                _container.Resolve<SceneSwitcherService>(),
+                _container.Resolve<ICoroutinesPerformer>());
         }
     }
 }

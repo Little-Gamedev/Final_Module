@@ -1,7 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
-using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
+using Assets._Project.Develop.Runtime.Gameplay.States;
 using Assets._Project.Develop.Runtime.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
@@ -18,6 +18,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
         private EntitiesLifeContext _entitiesLifeContext;
         private AIBrainsContext _brainsContext;
+        private GameplayStatesContext _gameplayStatesContext;
 
         private Entity _building;
 
@@ -41,6 +42,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         {
             _entitiesLifeContext = _container.Resolve<EntitiesLifeContext>();
             _brainsContext = _container.Resolve<AIBrainsContext>();
+            _gameplayStatesContext = _container.Resolve<GameplayStatesContext>();
 
             yield break;
         }
@@ -48,7 +50,6 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         public override void Run()
         {
             EntitiesFactory entitiesFactory = _container.Resolve<EntitiesFactory>();
-            EnemiesFactory enemiesFactory = _container.Resolve<EnemiesFactory>();
 
             LevelConfig levelConfig = _container.Resolve<LevelConfig>();
 
@@ -58,16 +59,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             _entitiesLifeContext.Add(_building);
 
-            enemiesFactory.Create(
-                new Vector3(8, 0, 0),
-                levelConfig.EnemyConfig,
-                _building);
+            _gameplayStatesContext.Run(_building);
         }
 
         private void Update()
         {
             _brainsContext?.Update(Time.deltaTime);
             _entitiesLifeContext?.Update(Time.deltaTime);
+            _gameplayStatesContext?.Update(Time.deltaTime);
         }
     }
 }

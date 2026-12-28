@@ -1,11 +1,13 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
-using Assets._Project.Develop.Runtime.Utilities.StateMachineCore;
+using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
+using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
+using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.States
 {
-    public class WinState : EndGameState, IUpdatableState
+    public class WinState : EndGameState
     {
         private readonly GameStatsService _gameStatsService;
         private readonly WalletService _walletService;
@@ -16,25 +18,26 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             IInputService inputService,
             GameStatsService gameStatsService,
             WalletService walletService,
-            int goldReward)
-            : base(inputService)
+            int goldReward,
+            PlayerDataProvider playerDataProvider,
+            SceneSwitcherService sceneSwitcherService,
+            ICoroutinesPerformer coroutinesPerformer)
+            : base(
+                inputService,
+                playerDataProvider,
+                sceneSwitcherService,
+                coroutinesPerformer)
         {
             _gameStatsService = gameStatsService;
             _walletService = walletService;
             _goldReward = goldReward;
         }
 
-        public override void Enter()
+        protected override void ApplyResult()
         {
-            base.Enter();
-
             _gameStatsService.AddWin();
 
             _walletService.Add(CurrencyTypes.Gold, _goldReward);
-        }
-
-        public void Update(float deltaTime)
-        {
         }
     }
 }

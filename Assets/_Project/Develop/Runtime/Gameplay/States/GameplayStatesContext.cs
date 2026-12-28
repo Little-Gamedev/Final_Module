@@ -9,8 +9,6 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
 
         private GameplayStateMachine _gameplayStateMachine;
 
-        private Entity _building;
-
         private bool _isRunning;
 
         public GameplayStatesContext(GameplayStatesFactory gameplayStatesFactory)
@@ -23,9 +21,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             if (_gameplayStateMachine != null)
                 throw new InvalidOperationException("Игровая машина состояний уже создана");
 
-            _building = building;
-
-            _gameplayStateMachine = _gameplayStatesFactory.CreateCoreLoopState(building);
+            _gameplayStateMachine =
+                _gameplayStatesFactory.CreateGameplayStateMachine(building);
 
             _gameplayStateMachine.Enter();
 
@@ -36,15 +33,6 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
         {
             if (_isRunning == false)
                 return;
-
-            if (_building.IsDead.Value || _building.CurrentHealth.Value <= 0)
-            {
-                _gameplayStateMachine.Exit();
-
-                _isRunning = false;
-
-                return;
-            }
 
             _gameplayStateMachine.Update(deltaTime);
         }

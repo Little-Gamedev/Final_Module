@@ -1,30 +1,33 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
-using Assets._Project.Develop.Runtime.Utilities.StateMachineCore;
+using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
+using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
+using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.States
 {
-    public class DefeatState : EndGameState, IUpdatableState
+    public class DefeatState : EndGameState
     {
         private readonly GameStatsService _gameStatsService;
 
         public DefeatState(
             IInputService inputService,
-            GameStatsService gameStatsService)
-            : base(inputService)
+            GameStatsService gameStatsService,
+            PlayerDataProvider playerDataProvider,
+            SceneSwitcherService sceneSwitcherService,
+            ICoroutinesPerformer coroutinesPerformer)
+            : base(
+                inputService,
+                playerDataProvider,
+                sceneSwitcherService,
+                coroutinesPerformer)
         {
             _gameStatsService = gameStatsService;
         }
 
-        public override void Enter()
+        protected override void ApplyResult()
         {
-            base.Enter();
-
             _gameStatsService.AddLoss();
-        }
-
-        public void Update(float deltaTime)
-        {
         }
     }
 }
