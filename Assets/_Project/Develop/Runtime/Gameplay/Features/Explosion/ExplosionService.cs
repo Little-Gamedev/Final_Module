@@ -1,6 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Utilities;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Explosion
     public class ExplosionService
     {
         private const int InitialBufferSize = 16;
+
+        public event Action<Vector3, ExplosionConfig> Exploded;
 
         private readonly CollidersRegistryService _collidersRegistryService;
 
@@ -25,6 +28,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Explosion
             FindColliders(position, config.Radius);
 
             ApplyDamage(config.Damage);
+
+            Exploded?.Invoke(position, config);
         }
 
         private void FindColliders(Vector3 position, float radius)

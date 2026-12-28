@@ -40,6 +40,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             container.RegisterAsSingle(CreateWaveProviderService);
 
             container.RegisterAsSingle(CreateExplosionService);
+            container.RegisterAsSingle(CreateExplosionEffectsService).NonLazy();
+
             container.RegisterAsSingle(CreateMinePlacementService);
 
             container.RegisterAsSingle(CreateGameplayStatesFactory);
@@ -123,6 +125,12 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         {
             return new ExplosionService(
                 container.Resolve<CollidersRegistryService>());
+        }
+
+        private static ExplosionEffectsService CreateExplosionEffectsService(DIContainer container)
+        {
+            return new ExplosionEffectsService(
+                container.Resolve<ExplosionService>());
         }
 
         private static MinePlacementService CreateMinePlacementService(DIContainer container)

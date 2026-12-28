@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions.ExplosionConfig
   <Radius>k__BackingField: 3
   <Damage>k__BackingField: 25
+  <EffectPrefab>k__BackingField: {fileID: 4335182323122487861, guid: e388e7d77371374409630f2847ae0c50, type: 3}
