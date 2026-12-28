@@ -11,6 +11,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.AI.States
         private readonly Transform _target;
 
         private readonly ReactiveVariable<Vector3> _moveDirection;
+        private readonly ReactiveVariable<Vector3> _rotationDirection;
 
         public MoveToTargetState(Entity entity, Entity target)
         {
@@ -18,13 +19,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.AI.States
             _target = target.Transform;
 
             _moveDirection = entity.MoveDirection;
+            _rotationDirection = entity.RotationDirection;
         }
 
         public override void Enter()
         {
             base.Enter();
 
-            UpdateMoveDirection();
+            UpdateDirections();
         }
 
         public override void Exit()
@@ -32,20 +34,24 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.AI.States
             base.Exit();
 
             _moveDirection.Value = Vector3.zero;
+            _rotationDirection.Value = Vector3.zero;
         }
 
         public void Update(float deltaTime)
         {
-            UpdateMoveDirection();
+            UpdateDirections();
         }
 
-        private void UpdateMoveDirection()
+        private void UpdateDirections()
         {
             Vector3 direction = _target.position - _transform.position;
 
             direction.y = 0;
 
-            _moveDirection.Value = direction.normalized;
+            direction = direction.normalized;
+
+            _moveDirection.Value = direction;
+            _rotationDirection.Value = direction;
         }
     }
 }

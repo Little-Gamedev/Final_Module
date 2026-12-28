@@ -5,6 +5,7 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.RotationFeature;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
@@ -50,21 +51,19 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 
             AddHealthComponents(entity, config.MaxHealth);
             AddMovementComponents(entity, config.MoveSpeed);
+            AddRotationComponents(entity, config.RotationSpeed);
             AddExplosionComponents(entity, config.ExplosionDamage);
+            AddEnemyDeathComponents(entity, config.DeathProcessTime);
 
-            entity.MustDie.Add(
-                new FuncCondition(() => entity.HasExploded.Value));
-
-            ICompositeCondition mustSelfRelease = new CompositeCondition()
-                .Add(new FuncCondition(() => entity.IsDead.Value));
-
-            entity.AddMustSelfRelease(mustSelfRelease);
-
-            entity.AddSystem(new RigidbodyMovementSystem());
+            entity
+                .AddSystem(new RigidbodyMovementSystem())
+                .AddSystem(new RigidbodyRotationSystem());
 
             AddHealthSystems(entity);
 
-            entity.AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
+            entity
+                .AddSystem(new DeathProcessTimerSystem())
+                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
 
             return entity;
         }
@@ -120,11 +119,41 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             entity.AddCanMove(canMove);
         }
 
+        private void AddRotationComponents(Entity entity, float rotationSpeed)
+        {
+            entity
+                .AddRotationDirection()
+                .AddRotationSpeed(new ReactiveVariable<float>(rotationSpeed));
+
+            ICompositeCondition canRotate = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value == false));
+
+            entity.AddCanRotate(canRotate);
+        }
+
         private void AddExplosionComponents(Entity entity, float damage)
         {
             entity
                 .AddExplosionDamage(new ReactiveVariable<float>(damage))
                 .AddHasExploded();
+        }
+
+        private void AddEnemyDeathComponents(Entity entity, float deathProcessTime)
+        {
+            entity
+                .AddInDeathProcess()
+                .AddDeathProcessInitialTime(new ReactiveVariable<float>(deathProcessTime))
+                .AddDeathProcessCurrentTime();
+
+            entity.MustDie.Add(
+                new FuncCondition(() => entity.HasExploded.Value));
+
+            ICompositeCondition mustSelfRelease = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value))
+                .Add(new FuncCondition(() =>
+                    entity.InDeathProcess.Value == false || entity.HasExploded.Value));
+
+            entity.AddMustSelfRelease(mustSelfRelease);
         }
 
         private void AddHealthComponents(Entity entity, float maxHealth)
