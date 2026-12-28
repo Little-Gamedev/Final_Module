@@ -17,6 +17,10 @@ namespace Assets._Project.Develop.Runtime.Configs.Gameplay.Levels
 
         [field: SerializeField] public MineConfig MineConfig { get; private set; }
 
+        [field: SerializeField, Min(0.1f)] public float RestDuration { get; private set; } = 10;
+
+        [field: SerializeField, Min(1)] public int VictoryGoldReward { get; private set; } = 50;
+
         [SerializeField] private List<WaveConfig> _waveConfigs = new();
 
         public IReadOnlyList<WaveConfig> WaveConfigs => _waveConfigs;

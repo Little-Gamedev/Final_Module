@@ -7,6 +7,7 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
+using Assets._Project.Develop.Runtime.Gameplay.States;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using Assets._Project.Develop.Runtime.Utilities.AssetsManagement;
@@ -40,6 +41,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             container.RegisterAsSingle(CreateExplosionService);
             container.RegisterAsSingle(CreateMinePlacementService);
+
+            container.RegisterAsSingle(CreateGameplayStatesFactory);
+            container.RegisterAsSingle(CreateGameplayStatesContext);
         }
 
         private static LevelConfig GetLevelConfig(DIContainer container, GameplayInputArgs args)
@@ -128,6 +132,17 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
                 container.Resolve<EntitiesLifeContext>(),
                 container.Resolve<WalletService>(),
                 container.Resolve<LevelConfig>().MineConfig);
+        }
+
+        private static GameplayStatesFactory CreateGameplayStatesFactory(DIContainer container)
+        {
+            return new GameplayStatesFactory(container);
+        }
+
+        private static GameplayStatesContext CreateGameplayStatesContext(DIContainer container)
+        {
+            return new GameplayStatesContext(
+                container.Resolve<GameplayStatesFactory>());
         }
     }
 }
