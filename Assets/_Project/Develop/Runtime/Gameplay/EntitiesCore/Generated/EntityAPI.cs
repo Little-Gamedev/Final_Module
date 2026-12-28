@@ -337,6 +337,68 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle.MustSelfRelease() { Value = value });
 		}
 
+		public Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionConfig MineExplosionConfigC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionConfig>();
+
+		public Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions.ExplosionConfig MineExplosionConfig => MineExplosionConfigC.Value;
+
+		public bool TryGetMineExplosionConfig(out Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions.ExplosionConfig value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionConfig component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions.ExplosionConfig);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddMineExplosionConfig(Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions.ExplosionConfig value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionConfig() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionRequest MineExplosionRequestC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionRequest>();
+
+		public Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveEvent MineExplosionRequest => MineExplosionRequestC.Value;
+
+		public bool TryGetMineExplosionRequest(out Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveEvent value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionRequest component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveEvent);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddMineExplosionRequest()
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionRequest() { Value = new Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveEvent() });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddMineExplosionRequest(Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveEvent value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineExplosionRequest() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineTriggerRadius MineTriggerRadiusC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineTriggerRadius>();
+
+		public System.Single MineTriggerRadius => MineTriggerRadiusC.Value;
+
+		public bool TryGetMineTriggerRadius(out System.Single value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineTriggerRadius component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(System.Single);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddMineTriggerRadius(System.Single value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Mines.MineTriggerRadius() { Value = value });
+		}
+
 		public Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature.CanMove CanMoveC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature.CanMove>();
 
 		public Assets._Project.Develop.Runtime.Utilities.Conditions.ICompositeCondition CanMove => CanMoveC.Value;

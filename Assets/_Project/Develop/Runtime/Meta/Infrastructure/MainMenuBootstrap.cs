@@ -1,6 +1,4 @@
-﻿using Assets._Project.Develop.Runtime.Gameplay.Infrastructure;
-using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
-using Assets._Project.Develop.Runtime.Infrastructure;
+﻿using Assets._Project.Develop.Runtime.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 using System.Collections;
@@ -9,15 +7,11 @@ namespace Assets._Project.Develop.Runtime.Meta.Infrastructure
 {
     public class MainMenuBootstrap : SceneBootstrap
     {
-        private DIContainer _container;
-
         public override void ProcessRegistrations(
             DIContainer container,
             IInputSceneArgs sceneArgs = null)
         {
-            _container = container;
-
-            MainMenuContextRegistrations.Process(_container);
+            MainMenuContextRegistrations.Process(container);
         }
 
         public override IEnumerator Initialize()
@@ -27,19 +21,6 @@ namespace Assets._Project.Develop.Runtime.Meta.Infrastructure
 
         public override void Run()
         {
-        }
-
-        [UnityEngine.ContextMenu("Start Gameplay")]
-        private void StartGameplay()
-        {
-            if (UnityEngine.Application.isPlaying == false || _container == null)
-                return;
-
-            SceneSwitcherService sceneSwitcherService = _container.Resolve<SceneSwitcherService>();
-            ICoroutinesPerformer coroutinesPerformer = _container.Resolve<ICoroutinesPerformer>();
-
-            coroutinesPerformer.StartPerform(
-                sceneSwitcherService.ProcessSwitchTo(Scenes.Gameplay, new GameplayInputArgs(2)));
         }
     }
 }

@@ -1,10 +1,14 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Mono;
+using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
+using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities.AssetsManagement;
 using Assets._Project.Develop.Runtime.Utilities.ConfigsManagement;
+using UnityEngine;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 {
@@ -14,13 +18,21 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         {
             container.RegisterAsSingle(c => GetLevelConfig(c, args)).NonLazy();
 
+            container.RegisterAsSingle<IInputService>(CreateDesktopInput);
+            container.RegisterAsSingle(CreateGroundClickService);
+
             container.RegisterAsSingle(CreateEntitiesFactory);
             container.RegisterAsSingle(CreateEntitiesLifeContext);
             container.RegisterAsSingle(CreateCollidersRegistryService);
 
             container.RegisterAsSingle(CreateMonoEntitiesFactory).NonLazy();
 
+            container.RegisterAsSingle(CreateBrainsFactory);
+            container.RegisterAsSingle(CreateAIBrainsContext);
+
             container.RegisterAsSingle(CreateEnemiesFactory);
+
+            container.RegisterAsSingle(CreateExplosionService);
         }
 
         private static LevelConfig GetLevelConfig(DIContainer container, GameplayInputArgs args)
@@ -32,6 +44,18 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             LevelConfig levelConfig = levelsListConfig.GetBy(args.LevelNumber);
 
             return levelConfig;
+        }
+
+        private static DesktopInput CreateDesktopInput(DIContainer container)
+        {
+            return new DesktopInput();
+        }
+
+        private static GroundClickService CreateGroundClickService(DIContainer container)
+        {
+            return new GroundClickService(
+                container.Resolve<IInputService>(),
+                Camera.main);
         }
 
         private static EntitiesFactory CreateEntitiesFactory(DIContainer container)
@@ -57,9 +81,25 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
                 container.Resolve<CollidersRegistryService>());
         }
 
+        private static BrainsFactory CreateBrainsFactory(DIContainer container)
+        {
+            return new BrainsFactory(container);
+        }
+
+        private static AIBrainsContext CreateAIBrainsContext(DIContainer container)
+        {
+            return new AIBrainsContext();
+        }
+
         private static EnemiesFactory CreateEnemiesFactory(DIContainer container)
         {
             return new EnemiesFactory(container);
+        }
+
+        private static ExplosionService CreateExplosionService(DIContainer container)
+        {
+            return new ExplosionService(
+                container.Resolve<CollidersRegistryService>());
         }
     }
 }

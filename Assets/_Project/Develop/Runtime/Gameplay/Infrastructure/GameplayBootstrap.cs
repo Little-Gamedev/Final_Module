@@ -1,13 +1,16 @@
-﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
+﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Explosions;
+using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
+using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
+using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 {
@@ -17,9 +20,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         private GameplayInputArgs _inputArgs;
 
         private EntitiesLifeContext _entitiesLifeContext;
+        private AIBrainsContext _brainsContext;
+
+        private GroundClickService _groundClickService;
+        private ExplosionService _explosionService;
+
+        private ExplosionConfig _playerExplosionConfig;
 
         private Entity _building;
-        private Entity _testEnemy;
 
         public override void ProcessRegistrations(
             DIContainer container,
@@ -40,6 +48,10 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         public override IEnumerator Initialize()
         {
             _entitiesLifeContext = _container.Resolve<EntitiesLifeContext>();
+            _brainsContext = _container.Resolve<AIBrainsContext>();
+
+            _groundClickService = _container.Resolve<GroundClickService>();
+            _explosionService = _container.Resolve<ExplosionService>();
 
             yield break;
         }
@@ -51,24 +63,37 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             LevelConfig levelConfig = _container.Resolve<LevelConfig>();
 
-            _building = entitiesFactory.CreateBuilding(Vector3.zero, levelConfig.BuildingHealth);
+            _playerExplosionConfig = levelConfig.PlayerExplosionConfig;
+
+            _building = entitiesFactory.CreateBuilding(
+                Vector3.zero,
+                levelConfig.BuildingHealth);
 
             _entitiesLifeContext.Add(_building);
 
-            _testEnemy = enemiesFactory.Create(
+            enemiesFactory.Create(
                 new Vector3(8, 0, 0),
-                levelConfig.EnemyConfig);
+                levelConfig.EnemyConfig,
+                _building);
         }
 
         private void Update()
         {
-            _entitiesLifeContext?.Update(Time.deltaTime);
+            ProcessPlayerInput();
 
-            if (_testEnemy == null || _testEnemy.IsInit == false)
+            _brainsContext?.Update(Time.deltaTime);
+            _entitiesLifeContext?.Update(Time.deltaTime);
+        }
+
+        private void ProcessPlayerInput()
+        {
+            if (_building == null || _building.IsDead.Value)
                 return;
 
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-                _testEnemy.TakeDamageRequest.Invoke(25);
+            if (_groundClickService.TryGetClickPosition(out Vector3 position) == false)
+                return;
+
+            _explosionService.Explode(position, _playerExplosionConfig);
         }
     }
 }

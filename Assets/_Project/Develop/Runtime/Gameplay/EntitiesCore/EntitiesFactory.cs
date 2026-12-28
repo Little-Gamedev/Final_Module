@@ -1,9 +1,12 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Entities;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Mono;
 using Assets._Project.Develop.Runtime.Gameplay.Features.ApplyDamage;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using Assets._Project.Develop.Runtime.Utilities;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
 using Assets._Project.Develop.Runtime.Utilities.Reactive;
 using UnityEngine;
@@ -12,13 +15,19 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 {
     public class EntitiesFactory
     {
+        private const int MineContactsBufferSize = 16;
+
         private readonly EntitiesLifeContext _entitiesLifeContext;
         private readonly MonoEntitiesFactory _monoEntitiesFactory;
+        private readonly CollidersRegistryService _collidersRegistryService;
+        private readonly ExplosionService _explosionService;
 
         public EntitiesFactory(DIContainer container)
         {
             _entitiesLifeContext = container.Resolve<EntitiesLifeContext>();
             _monoEntitiesFactory = container.Resolve<MonoEntitiesFactory>();
+            _collidersRegistryService = container.Resolve<CollidersRegistryService>();
+            _explosionService = container.Resolve<ExplosionService>();
         }
 
         public Entity CreateBuilding(Vector3 position, float health)
@@ -58,6 +67,44 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             entity.AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
 
             return entity;
+        }
+
+        public Entity CreateMine(Vector3 position, MineConfig config)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            AddMineComponents(entity, config);
+            AddMineSystems(entity);
+
+            return entity;
+        }
+
+        private void AddMineComponents(Entity entity, MineConfig config)
+        {
+            entity
+                .AddMineTriggerRadius(config.TriggerRadius)
+                .AddMineExplosionConfig(config.ExplosionConfig)
+
+                .AddMineExplosionRequest()
+                .AddHasExploded()
+
+                .AddContactsDetectingMask(Layers.CharactersMask)
+                .AddContactCollidersBuffer(new Buffer<Collider>(MineContactsBufferSize));
+
+            ICompositeCondition mustSelfRelease = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.HasExploded.Value));
+
+            entity.AddMustSelfRelease(mustSelfRelease);
+        }
+
+        private void AddMineSystems(Entity entity)
+        {
+            entity
+                .AddSystem(new MineDetectionSystem(_collidersRegistryService))
+                .AddSystem(new MineExplosionSystem(_explosionService))
+                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
         }
 
         private void AddMovementComponents(Entity entity, float moveSpeed)
