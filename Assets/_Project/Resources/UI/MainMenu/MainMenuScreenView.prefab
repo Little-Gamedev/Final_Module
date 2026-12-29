@@ -647,6 +647,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8157965308508442440}
   - component: {fileID: 1938513900773286867}
+  - component: {fileID: 8761868801111209462}
   m_Layer: 5
   m_Name: MainMenuScreenView
   m_TagString: Untagged
@@ -693,6 +694,18 @@ MonoBehaviour:
   <WinsView>k__BackingField: {fileID: 4069548613927380164}
   <LossesView>k__BackingField: {fileID: 6064984809956732542}
   _playButton: {fileID: 7599029710660383405}
+--- !u!114 &8761868801111209462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6213980720935313584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6d8dc3b21b7c34d834b314dce7dd2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.UI.SafeAreaContainer
 --- !u!1 &6689771067677039212
 GameObject:
   m_ObjectHideFlags: 0

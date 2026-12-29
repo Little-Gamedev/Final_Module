@@ -260,6 +260,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5074145017063146978}
   - component: {fileID: 4729443471182214837}
+  - component: {fileID: 3050217916746315104}
   m_Layer: 5
   m_Name: GameplayScreenView
   m_TagString: Untagged
@@ -306,6 +307,18 @@ MonoBehaviour:
   <WalletView>k__BackingField: {fileID: 6542537442220813827}
   <WaveNumberView>k__BackingField: {fileID: 2521784678087534187}
   <RestTimerView>k__BackingField: {fileID: 4943229352450357151}
+--- !u!114 &3050217916746315104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726604390668755339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6d8dc3b21b7c34d834b314dce7dd2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.UI.SafeAreaContainer
 --- !u!1 &5118859831954854071
 GameObject:
   m_ObjectHideFlags: 0
