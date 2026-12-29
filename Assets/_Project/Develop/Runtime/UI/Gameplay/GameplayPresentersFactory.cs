@@ -18,7 +18,8 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
         {
             return new GameplayScreenPresenter(
                 view,
-                _container.Resolve<GameplayPresentersFactory>());
+                _container.Resolve<GameplayPresentersFactory>(),
+                _container.Resolve<ProjectPresentersFactory>());
         }
 
         public EntityHealthPresenter CreateEntityHealthPresenter(Entity entity, BarWithText view)

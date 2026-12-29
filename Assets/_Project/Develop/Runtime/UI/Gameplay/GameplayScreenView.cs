@@ -7,5 +7,6 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
     public class GameplayScreenView : MonoBehaviour, IView
     {
         [field: SerializeField] public BarWithText BuildingHealthBar { get; private set; }
+        [field: SerializeField] public IconTextListView WalletView { get; private set; }
     }
 }

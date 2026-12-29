@@ -1,6 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.UI.Core;
 using Assets._Project.Develop.Runtime.UI.Gameplay.HealthDisplay;
+using Assets._Project.Develop.Runtime.UI.Wallet;
 using System.Collections.Generic;
 
 namespace Assets._Project.Develop.Runtime.UI.Gameplay
@@ -8,20 +9,26 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
     public class GameplayScreenPresenter : IPresenter
     {
         private readonly GameplayScreenView _screen;
+
         private readonly GameplayPresentersFactory _gameplayPresentersFactory;
+        private readonly ProjectPresentersFactory _projectPresentersFactory;
 
         private readonly List<IPresenter> _childPresenters = new();
 
         public GameplayScreenPresenter(
             GameplayScreenView screen,
-            GameplayPresentersFactory gameplayPresentersFactory)
+            GameplayPresentersFactory gameplayPresentersFactory,
+            ProjectPresentersFactory projectPresentersFactory)
         {
             _screen = screen;
             _gameplayPresentersFactory = gameplayPresentersFactory;
+            _projectPresentersFactory = projectPresentersFactory;
         }
 
         public void Initialize()
         {
+            CreateWallet();
+
             foreach (IPresenter presenter in _childPresenters)
                 presenter.Initialize();
         }
@@ -42,6 +49,14 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
                 presenter.Dispose();
 
             _childPresenters.Clear();
+        }
+
+        private void CreateWallet()
+        {
+            WalletPresenter walletPresenter = _projectPresentersFactory
+                .CreateWalletPresenter(_screen.WalletView);
+
+            _childPresenters.Add(walletPresenter);
         }
     }
 }
