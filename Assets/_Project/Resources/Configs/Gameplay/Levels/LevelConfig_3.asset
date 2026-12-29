@@ -16,6 +16,8 @@ MonoBehaviour:
   <EnemyConfig>k__BackingField: {fileID: 11400000, guid: 9b9ddc97c7215654eb47836a0d3424b8, type: 2}
   <PlayerExplosionConfig>k__BackingField: {fileID: 11400000, guid: 0e0082ad9012dd041bc1174dda78111d, type: 2}
   <MineConfig>k__BackingField: {fileID: 11400000, guid: 1e28aa7d153da2b43be29e9047049737, type: 2}
+  <RestDuration>k__BackingField: 3
+  <VictoryGoldReward>k__BackingField: 50
   _waveConfigs:
   - {fileID: 11400000, guid: 5d568e8daf869074b8637bc73e40d6ad, type: 2}
   - {fileID: 11400000, guid: 9fc226e6dd5a35145bb3ed96b483c6f2, type: 2}
