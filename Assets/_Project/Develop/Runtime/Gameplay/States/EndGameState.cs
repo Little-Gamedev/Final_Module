@@ -1,4 +1,5 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Infrastructure;
 using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
 using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
@@ -13,6 +14,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
         private readonly PlayerDataProvider _playerDataProvider;
         private readonly SceneSwitcherService _sceneSwitcherService;
         private readonly ICoroutinesPerformer _coroutinesPerformer;
+
+        private bool _isActive;
+        private bool _isSwitchingScene;
 
         protected EndGameState(
             IInputService inputService,
@@ -30,18 +34,23 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
         {
             base.Enter();
 
+            _isActive = true;
+            _isSwitchingScene = false;
+
             _inputService.IsEnabled = false;
 
             ApplyResult();
 
-            _coroutinesPerformer.StartPerform(SaveAndReturnToMainMenu());
+            _coroutinesPerformer.StartPerform(SaveAndShowPopup());
         }
 
         public override void Exit()
         {
-            base.Exit();
+            _isActive = false;
 
             _inputService.IsEnabled = true;
+
+            base.Exit();
         }
 
         public void Update(float deltaTime)
@@ -50,13 +59,40 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
 
         protected abstract void ApplyResult();
 
-        private IEnumerator SaveAndReturnToMainMenu()
+        protected abstract void ShowPopup();
+
+        protected void ReturnToMainMenu()
+        {
+            if (_isSwitchingScene || _isActive == false)
+                return;
+
+            _isSwitchingScene = true;
+
+            _coroutinesPerformer.StartPerform(
+                _sceneSwitcherService.ProcessSwitchTo(Scenes.MainMenu));
+        }
+
+        protected void RestartLevel(int levelNumber)
+        {
+            if (_isSwitchingScene || _isActive == false)
+                return;
+
+            _isSwitchingScene = true;
+
+            GameplayInputArgs inputArgs = new GameplayInputArgs(levelNumber);
+
+            _coroutinesPerformer.StartPerform(
+                _sceneSwitcherService.ProcessSwitchTo(
+                    Scenes.Gameplay,
+                    inputArgs));
+        }
+
+        private IEnumerator SaveAndShowPopup()
         {
             yield return _playerDataProvider.Save();
 
-            yield return null;
-
-            yield return _sceneSwitcherService.ProcessSwitchTo(Scenes.MainMenu);
+            if (_isActive)
+                ShowPopup();
         }
     }
 }

@@ -22,6 +22,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
     {
         public static void Process(DIContainer container, GameplayInputArgs args)
         {
+            container.RegisterAsSingle(c => args);
+
             container.RegisterAsSingle(c => GetLevelConfig(c, args)).NonLazy();
 
             container.RegisterAsSingle<IInputService>(CreateDesktopInput);
@@ -52,6 +54,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             container.RegisterAsSingle(CreateGameplayUIRoot).NonLazy();
 
             container.RegisterAsSingle(CreateGameplayPresentersFactory);
+            container.RegisterAsSingle(CreateGameplayPopupService);
             container.RegisterAsSingle(CreateGameplayScreenPresenter).NonLazy();
         }
 
@@ -175,13 +178,23 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             return new GameplayPresentersFactory(container);
         }
 
+        private static GameplayPopupService CreateGameplayPopupService(DIContainer container)
+        {
+            return new GameplayPopupService(
+                container.Resolve<ViewsFactory>(),
+                container.Resolve<UIRoot>(),
+                container.Resolve<GameplayPresentersFactory>());
+        }
+
         private static GameplayScreenPresenter CreateGameplayScreenPresenter(DIContainer container)
         {
             UIRoot uiRoot = container.Resolve<UIRoot>();
 
             GameplayScreenView view = container
                 .Resolve<ViewsFactory>()
-                .Create<GameplayScreenView>(ViewIDs.GameplayScreenView, uiRoot.HUDLayer);
+                .Create<GameplayScreenView>(
+                    ViewIDs.GameplayScreenView,
+                    uiRoot.HUDLayer);
 
             GameplayScreenPresenter presenter = container
                 .Resolve<GameplayPresentersFactory>()

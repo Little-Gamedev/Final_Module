@@ -15,6 +15,9 @@ namespace Assets._Project.Develop.Runtime.UI.Core
             { ViewIDs.CurrencyView, "UI/Wallet/CurrencyView" },
             { ViewIDs.MainMenuScreenView, "UI/MainMenu/MainMenuScreenView" },
             { ViewIDs.GameplayScreenView, "UI/Gameplay/GameplayScreenView" },
+
+            { ViewIDs.WinPopup, "UI/Gameplay/ResultsPopup/WinPopup" },
+            { ViewIDs.DefeatPopup, "UI/Gameplay/ResultsPopup/DefeatPopup" },
         };
 
         public ViewsFactory(ResourcesAssetsLoader resourcesAssetsLoader)
@@ -22,13 +25,16 @@ namespace Assets._Project.Develop.Runtime.UI.Core
             _resourcesAssetsLoader = resourcesAssetsLoader;
         }
 
-        public TView Create<TView>(string viewID, Transform parent = null) where TView : MonoBehaviour, IView
+        public TView Create<TView>(string viewID, Transform parent = null)
+            where TView : MonoBehaviour, IView
         {
             if (_viewIDToResourcesPath.TryGetValue(viewID, out string resourcePath) == false)
                 throw new ArgumentException($"Не задан путь в Resources для {typeof(TView)}, ID: {viewID}");
 
             GameObject prefab = _resourcesAssetsLoader.Load<GameObject>(resourcePath);
+
             GameObject instance = Object.Instantiate(prefab, parent);
+
             TView view = instance.GetComponent<TView>();
 
             if (view == null)
@@ -37,7 +43,8 @@ namespace Assets._Project.Develop.Runtime.UI.Core
             return view;
         }
 
-        public void Release<TView>(TView view) where TView : MonoBehaviour, IView
+        public void Release<TView>(TView view)
+            where TView : MonoBehaviour, IView
         {
             Object.Destroy(view.gameObject);
         }

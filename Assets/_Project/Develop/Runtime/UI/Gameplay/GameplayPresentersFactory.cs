@@ -6,6 +6,7 @@ using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using Assets._Project.Develop.Runtime.UI.CommonViews;
 using Assets._Project.Develop.Runtime.UI.Gameplay.HealthDisplay;
+using Assets._Project.Develop.Runtime.UI.Gameplay.ResultsPopups;
 using Assets._Project.Develop.Runtime.UI.Gameplay.Waves;
 
 namespace Assets._Project.Develop.Runtime.UI.Gameplay
@@ -46,6 +47,20 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
                 _container.Resolve<GameplayStatesContext>(),
                 _container.Resolve<LevelConfig>().MineConfig,
                 _container.Resolve<WalletService>().GetCurrency(CurrencyTypes.Gold));
+        }
+
+        public WinPopupPresenter CreateWinPopupPresenter(
+            WinPopupView view,
+            int goldReward)
+        {
+            return new WinPopupPresenter(
+                view,
+                goldReward);
+        }
+
+        public DefeatPopupPresenter CreateDefeatPopupPresenter(DefeatPopupView view)
+        {
+            return new DefeatPopupPresenter(view);
         }
     }
 }

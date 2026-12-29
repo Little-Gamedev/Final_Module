@@ -4,9 +4,11 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
+using Assets._Project.Develop.Runtime.Gameplay.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
+using Assets._Project.Develop.Runtime.UI.Gameplay;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
 using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
 using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
@@ -89,15 +91,21 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             ICompositeCondition combatToRestCondition = new CompositeCondition()
                 .Add(new FuncCondition(() =>
                     waveProviderService.CurrentWaveResult.Value == WaveResults.Completed))
-                .Add(new FuncCondition(() => waveProviderService.HasNextWave()))
-                .Add(new FuncCondition(() => building.IsDead.Value == false))
-                .Add(new FuncCondition(() => building.CurrentHealth.Value > 0));
+                .Add(new FuncCondition(() =>
+                    waveProviderService.HasNextWave()))
+                .Add(new FuncCondition(() =>
+                    building.IsDead.Value == false))
+                .Add(new FuncCondition(() =>
+                    building.CurrentHealth.Value > 0));
 
             ICompositeCondition restToCombatCondition = new CompositeCondition()
                 .Add(restTimeElapsedCondition)
-                .Add(new FuncCondition(() => waveProviderService.HasNextWave()))
-                .Add(new FuncCondition(() => building.IsDead.Value == false))
-                .Add(new FuncCondition(() => building.CurrentHealth.Value > 0));
+                .Add(new FuncCondition(() =>
+                    waveProviderService.HasNextWave()))
+                .Add(new FuncCondition(() =>
+                    building.IsDead.Value == false))
+                .Add(new FuncCondition(() =>
+                    building.CurrentHealth.Value > 0));
 
             List<IDisposable> disposables = new()
             {
@@ -148,7 +156,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
                 _container.Resolve<LevelConfig>().VictoryGoldReward,
                 _container.Resolve<PlayerDataProvider>(),
                 _container.Resolve<SceneSwitcherService>(),
-                _container.Resolve<ICoroutinesPerformer>());
+                _container.Resolve<ICoroutinesPerformer>(),
+                _container.Resolve<GameplayPopupService>());
         }
 
         private DefeatState CreateDefeatState()
@@ -158,7 +167,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
                 _container.Resolve<GameStatsService>(),
                 _container.Resolve<PlayerDataProvider>(),
                 _container.Resolve<SceneSwitcherService>(),
-                _container.Resolve<ICoroutinesPerformer>());
+                _container.Resolve<ICoroutinesPerformer>(),
+                _container.Resolve<GameplayPopupService>(),
+                _container.Resolve<GameplayInputArgs>());
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
 using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
+using Assets._Project.Develop.Runtime.UI.Gameplay;
 using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
 using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
@@ -11,6 +12,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
     {
         private readonly GameStatsService _gameStatsService;
         private readonly WalletService _walletService;
+        private readonly GameplayPopupService _popupService;
 
         private readonly int _goldReward;
 
@@ -21,7 +23,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             int goldReward,
             PlayerDataProvider playerDataProvider,
             SceneSwitcherService sceneSwitcherService,
-            ICoroutinesPerformer coroutinesPerformer)
+            ICoroutinesPerformer coroutinesPerformer,
+            GameplayPopupService popupService)
             : base(
                 inputService,
                 playerDataProvider,
@@ -31,6 +34,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _gameStatsService = gameStatsService;
             _walletService = walletService;
             _goldReward = goldReward;
+            _popupService = popupService;
         }
 
         protected override void ApplyResult()
@@ -38,6 +42,13 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _gameStatsService.AddWin();
 
             _walletService.Add(CurrencyTypes.Gold, _goldReward);
+        }
+
+        protected override void ShowPopup()
+        {
+            _popupService.OpenWinPopup(
+                _goldReward,
+                ReturnToMainMenu);
         }
     }
 }
