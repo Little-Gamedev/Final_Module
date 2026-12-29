@@ -4,6 +4,7 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Gameplay.States;
 using Assets._Project.Develop.Runtime.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using Assets._Project.Develop.Runtime.UI.Gameplay;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
 using System;
 using System.Collections;
@@ -19,6 +20,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         private EntitiesLifeContext _entitiesLifeContext;
         private AIBrainsContext _brainsContext;
         private GameplayStatesContext _gameplayStatesContext;
+
+        private GameplayScreenPresenter _screenPresenter;
 
         private Entity _building;
 
@@ -44,6 +47,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             _brainsContext = _container.Resolve<AIBrainsContext>();
             _gameplayStatesContext = _container.Resolve<GameplayStatesContext>();
 
+            _screenPresenter = _container.Resolve<GameplayScreenPresenter>();
+
             yield break;
         }
 
@@ -58,6 +63,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
                 levelConfig.BuildingHealth);
 
             _entitiesLifeContext.Add(_building);
+
+            _screenPresenter.ShowBuildingHealth(_building);
 
             _gameplayStatesContext.Run(_building);
         }

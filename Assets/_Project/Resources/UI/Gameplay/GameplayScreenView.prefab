@@ -299,6 +299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5c811fbde885c94bb448ed9a5f2cde3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.UI.Gameplay.GameplayScreenView
+  <BuildingHealthBar>k__BackingField: {fileID: 1707477960125931545}
 --- !u!1 &5118859831954854071
 GameObject:
   m_ObjectHideFlags: 0
