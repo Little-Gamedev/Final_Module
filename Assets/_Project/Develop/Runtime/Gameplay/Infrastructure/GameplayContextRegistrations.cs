@@ -10,6 +10,8 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Gameplay.States;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
+using Assets._Project.Develop.Runtime.UI.Core;
+using Assets._Project.Develop.Runtime.UI.Gameplay;
 using Assets._Project.Develop.Runtime.Utilities.AssetsManagement;
 using Assets._Project.Develop.Runtime.Utilities.ConfigsManagement;
 using UnityEngine;
@@ -46,6 +48,11 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
             container.RegisterAsSingle(CreateGameplayStatesFactory);
             container.RegisterAsSingle(CreateGameplayStatesContext);
+
+            container.RegisterAsSingle(CreateGameplayUIRoot).NonLazy();
+
+            container.RegisterAsSingle(CreateGameplayPresentersFactory);
+            container.RegisterAsSingle(CreateGameplayScreenPresenter).NonLazy();
         }
 
         private static LevelConfig GetLevelConfig(DIContainer container, GameplayInputArgs args)
@@ -151,6 +158,36 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
         {
             return new GameplayStatesContext(
                 container.Resolve<GameplayStatesFactory>());
+        }
+
+        private static UIRoot CreateGameplayUIRoot(DIContainer container)
+        {
+            ResourcesAssetsLoader resourcesAssetsLoader = container.Resolve<ResourcesAssetsLoader>();
+
+            UIRoot gameplayUIRootPrefab = resourcesAssetsLoader
+                .Load<UIRoot>("UI/Gameplay/GameplayUIRoot");
+
+            return Object.Instantiate(gameplayUIRootPrefab);
+        }
+
+        private static GameplayPresentersFactory CreateGameplayPresentersFactory(DIContainer container)
+        {
+            return new GameplayPresentersFactory(container);
+        }
+
+        private static GameplayScreenPresenter CreateGameplayScreenPresenter(DIContainer container)
+        {
+            UIRoot uiRoot = container.Resolve<UIRoot>();
+
+            GameplayScreenView view = container
+                .Resolve<ViewsFactory>()
+                .Create<GameplayScreenView>(ViewIDs.GameplayScreenView, uiRoot.HUDLayer);
+
+            GameplayScreenPresenter presenter = container
+                .Resolve<GameplayPresentersFactory>()
+                .CreateGameplayScreenPresenter(view);
+
+            return presenter;
         }
     }
 }
