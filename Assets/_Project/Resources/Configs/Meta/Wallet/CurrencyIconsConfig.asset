@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.Configs.Meta.Wallet.CurrencyIconsConfig
   _configs:
   - <Type>k__BackingField: 0
-    <Sprite>k__BackingField: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+    <Sprite>k__BackingField: {fileID: 21300000, guid: 0fe57f89ed8c03545b13fbe7f4172553, type: 3}
