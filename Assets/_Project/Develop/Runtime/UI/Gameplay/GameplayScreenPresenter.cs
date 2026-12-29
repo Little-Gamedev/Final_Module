@@ -1,6 +1,7 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.UI.Core;
 using Assets._Project.Develop.Runtime.UI.Gameplay.HealthDisplay;
+using Assets._Project.Develop.Runtime.UI.Gameplay.Waves;
 using Assets._Project.Develop.Runtime.UI.Wallet;
 using System.Collections.Generic;
 
@@ -28,6 +29,8 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
         public void Initialize()
         {
             CreateWallet();
+            CreateWaveNumber();
+            CreateRestTimer();
 
             foreach (IPresenter presenter in _childPresenters)
                 presenter.Initialize();
@@ -57,6 +60,22 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
                 .CreateWalletPresenter(_screen.WalletView);
 
             _childPresenters.Add(walletPresenter);
+        }
+
+        private void CreateWaveNumber()
+        {
+            WavePresenter wavePresenter = _gameplayPresentersFactory
+                .CreateWavePresenter(_screen.WaveNumberView);
+
+            _childPresenters.Add(wavePresenter);
+        }
+
+        private void CreateRestTimer()
+        {
+            RestTimerPresenter restTimerPresenter = _gameplayPresentersFactory
+                .CreateRestTimerPresenter(_screen.RestTimerView);
+
+            _childPresenters.Add(restTimerPresenter);
         }
     }
 }

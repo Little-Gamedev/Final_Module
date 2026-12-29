@@ -25,12 +25,16 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _container = container;
         }
 
-        public GameplayStateMachine CreateGameplayStateMachine(Entity building)
+        public GameplayStateMachine CreateGameplayStateMachine(
+            Entity building,
+            out RestTimeElapsedCondition restTimeElapsedCondition)
         {
             WaveProviderService waveProviderService =
                 _container.Resolve<WaveProviderService>();
 
-            GameplayStateMachine coreLoopState = CreateCoreLoopState(building);
+            GameplayStateMachine coreLoopState = CreateCoreLoopState(
+                building,
+                out restTimeElapsedCondition);
 
             DefeatState defeatState = CreateDefeatState();
             WinState winState = CreateWinState();
@@ -67,7 +71,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             return gameplayCycle;
         }
 
-        private GameplayStateMachine CreateCoreLoopState(Entity building)
+        private GameplayStateMachine CreateCoreLoopState(
+            Entity building,
+            out RestTimeElapsedCondition restTimeElapsedCondition)
         {
             LevelConfig levelConfig = _container.Resolve<LevelConfig>();
 
@@ -77,7 +83,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             CombatState combatState = CreateCombatState(building);
             RestState restState = CreateRestState();
 
-            RestTimeElapsedCondition restTimeElapsedCondition =
+            restTimeElapsedCondition =
                 new RestTimeElapsedCondition(restState, levelConfig.RestDuration);
 
             ICompositeCondition combatToRestCondition = new CompositeCondition()
@@ -150,6 +156,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             return new DefeatState(
                 _container.Resolve<IInputService>(),
                 _container.Resolve<GameStatsService>(),
+                _container.Resolve<WalletService>(),
                 _container.Resolve<PlayerDataProvider>(),
                 _container.Resolve<SceneSwitcherService>(),
                 _container.Resolve<ICoroutinesPerformer>());

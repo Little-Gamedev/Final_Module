@@ -1,4 +1,5 @@
 ﻿using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
+using Assets._Project.Develop.Runtime.Utilities.Reactive;
 using System;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.States
@@ -7,7 +8,10 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
     {
         private readonly GameplayStatesFactory _gameplayStatesFactory;
 
+        private readonly ReactiveVariable<int> _remainingRestSeconds = new();
+
         private GameplayStateMachine _gameplayStateMachine;
+        private RestTimeElapsedCondition _restTimeElapsedCondition;
 
         private bool _isRunning;
 
@@ -16,17 +20,22 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _gameplayStatesFactory = gameplayStatesFactory;
         }
 
+        public IReadOnlyVariable<int> RemainingRestSeconds => _remainingRestSeconds;
+
         public void Run(Entity building)
         {
             if (_gameplayStateMachine != null)
                 throw new InvalidOperationException("Игровая машина состояний уже создана");
 
-            _gameplayStateMachine =
-                _gameplayStatesFactory.CreateGameplayStateMachine(building);
+            _gameplayStateMachine = _gameplayStatesFactory.CreateGameplayStateMachine(
+                building,
+                out _restTimeElapsedCondition);
 
             _gameplayStateMachine.Enter();
 
             _isRunning = true;
+
+            UpdateRemainingRestSeconds();
         }
 
         public void Update(float deltaTime)
@@ -35,6 +44,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
                 return;
 
             _gameplayStateMachine.Update(deltaTime);
+
+            if (_isRunning)
+                UpdateRemainingRestSeconds();
         }
 
         public void Dispose()
@@ -42,7 +54,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _isRunning = false;
 
             _gameplayStateMachine?.Dispose();
+
             _gameplayStateMachine = null;
+            _restTimeElapsedCondition = null;
+        }
+
+        private void UpdateRemainingRestSeconds()
+        {
+            _remainingRestSeconds.Value = _restTimeElapsedCondition.RemainingSeconds;
         }
     }
 }
