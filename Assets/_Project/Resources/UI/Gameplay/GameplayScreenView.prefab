@@ -301,7 +301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.UI.Gameplay.GameplayScreenView
   <BuildingHealthBar>k__BackingField: {fileID: 1707477960125931545}
-  <WalletView>k__BackingField: {fileID: 8492195247777234898, guid: cbb458728c04ff4418c160f5084a617e, type: 3}
+  <WalletView>k__BackingField: {fileID: 6542537442220813827}
 --- !u!1 &5118859831954854071
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,3 +691,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3210492855538474674, guid: cbb458728c04ff4418c160f5084a617e, type: 3}
   m_PrefabInstance: {fileID: 3391656604884931025}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6542537442220813827 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8492195247777234898, guid: cbb458728c04ff4418c160f5084a617e, type: 3}
+  m_PrefabInstance: {fileID: 3391656604884931025}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e539a5b8540a104f872f483ed4226b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.UI.CommonViews.IconTextListView
