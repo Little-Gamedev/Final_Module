@@ -2,6 +2,7 @@
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
+using System;
 using UnityEngine;
 
 namespace Assets._Project.Develop.Runtime.Gameplay.Features.Enemies
@@ -19,14 +20,51 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Enemies
             _brainsFactory = container.Resolve<BrainsFactory>();
         }
 
-        public Entity Create(Vector3 position, EnemyConfig config, Entity target)
+        public Entity Create(
+            Vector3 position,
+            EntityConfig config,
+            Entity target)
         {
-            Entity entity = _entitiesFactory.CreateEnemy(position, config);
+            if (config == null)
+                throw new ArgumentNullException(nameof(config));
 
-            _brainsFactory.CreateEnemyBrain(
-                entity,
-                target,
-                config.ExplosionDistance);
+            if (target == null)
+                throw new ArgumentNullException(nameof(target));
+
+            Entity entity;
+
+            switch (config)
+            {
+                case EnemyConfig enemyConfig:
+                    entity = _entitiesFactory.CreateEnemy(
+                        position,
+                        enemyConfig);
+
+                    _brainsFactory.CreateEnemyBrain(
+                        entity,
+                        target,
+                        enemyConfig.ExplosionDistance);
+
+                    break;
+
+                case ShooterEnemyConfig shooterEnemyConfig:
+                    entity = _entitiesFactory.CreateShooterEnemy(
+                        position,
+                        shooterEnemyConfig,
+                        target);
+
+                    _brainsFactory.CreateShooterEnemyBrain(
+                        entity,
+                        target,
+                        shooterEnemyConfig.AttackDistance);
+
+                    break;
+
+                default:
+                    throw new ArgumentException(
+                        $"Не поддерживается тип конфигурации {config.GetType()}",
+                        nameof(config));
+            }
 
             _entitiesLifeContext.Add(entity);
 

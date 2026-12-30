@@ -1,11 +1,15 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Entities;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Mono;
 using Assets._Project.Develop.Runtime.Gameplay.Features.ApplyDamage;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Attack.Cooldown;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Attack.Projectile;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Attack.Shoot;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature;
 using Assets._Project.Develop.Runtime.Gameplay.Features.RotationFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
@@ -22,6 +26,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
         private readonly MonoEntitiesFactory _monoEntitiesFactory;
         private readonly CollidersRegistryService _collidersRegistryService;
         private readonly ExplosionService _explosionService;
+        private readonly WaveProviderService _waveProviderService;
 
         public EntitiesFactory(DIContainer container)
         {
@@ -29,6 +34,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             _monoEntitiesFactory = container.Resolve<MonoEntitiesFactory>();
             _collidersRegistryService = container.Resolve<CollidersRegistryService>();
             _explosionService = container.Resolve<ExplosionService>();
+            _waveProviderService = container.Resolve<WaveProviderService>();
         }
 
         public Entity CreateBuilding(Vector3 position, float health)
@@ -55,15 +61,34 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             AddExplosionComponents(entity, config.ExplosionDamage);
             AddEnemyDeathComponents(entity, config.DeathProcessTime);
 
-            entity
-                .AddSystem(new RigidbodyMovementSystem())
-                .AddSystem(new RigidbodyRotationSystem());
+            AddEnemySystems(entity);
 
-            AddHealthSystems(entity);
+            return entity;
+        }
 
-            entity
-                .AddSystem(new DeathProcessTimerSystem())
-                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
+        public Entity CreateShooterEnemy(
+            Vector3 position,
+            ShooterEnemyConfig config,
+            Entity target)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            AddHealthComponents(entity, config.MaxHealth);
+            AddMovementComponents(entity, config.MoveSpeed);
+            AddRotationComponents(entity, config.RotationSpeed);
+            AddEnemyDeathComponents(entity, config.DeathProcessTime);
+
+            AddShootingComponents(
+                entity,
+                target,
+                config.ProjectileDamage,
+                config.ProjectileSpeed,
+                config.AttackInterval);
+
+            AddEnemySystems(entity);
+            AddShootingSystems(entity);
 
             return entity;
         }
@@ -78,6 +103,94 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             AddMineSystems(entity);
 
             return entity;
+        }
+
+        public Entity CreateProjectile(
+            Vector3 position,
+            Entity target,
+            float damage,
+            float speed)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, "Entities/Projectile");
+
+            AddProjectileComponents(entity, target, damage, speed);
+            AddProjectileSystems(entity);
+
+            _entitiesLifeContext.Add(entity);
+
+            return entity;
+        }
+
+        private void AddEnemySystems(Entity entity)
+        {
+            entity
+                .AddSystem(new RigidbodyMovementSystem())
+                .AddSystem(new RigidbodyRotationSystem());
+
+            AddHealthSystems(entity);
+
+            entity
+                .AddSystem(new DeathProcessTimerSystem())
+                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
+        }
+
+        private void AddShootingComponents(
+            Entity entity,
+            Entity target,
+            float damage,
+            float projectileSpeed,
+            float attackInterval)
+        {
+            entity
+                .AddCurrentTarget(new ReactiveVariable<Entity>(target))
+
+                .AddInstantAttackDamage(new ReactiveVariable<float>(damage))
+                .AddProjectileSpeed(projectileSpeed)
+
+                .AddShootRequest()
+                .AddShootEvent()
+
+                .AddAttackCooldownInitialTime(
+                    new ReactiveVariable<float>(attackInterval))
+                .AddAttackCooldownCurrentTime()
+                .AddInAttackCooldown();
+        }
+
+        private void AddShootingSystems(Entity entity)
+        {
+            entity
+                .AddSystem(new InstantShootSystem(this))
+                .AddSystem(new AttackCooldownTimerSystem());
+        }
+
+        private void AddProjectileComponents(
+            Entity entity,
+            Entity target,
+            float damage,
+            float speed)
+        {
+            entity
+                .AddIsDead()
+
+                .AddCurrentTarget(new ReactiveVariable<Entity>(target))
+                .AddInstantAttackDamage(new ReactiveVariable<float>(damage));
+
+            AddMovementComponents(entity, speed);
+
+            ICompositeCondition mustSelfRelease = new CompositeCondition()
+                .Add(new FuncCondition(() => entity.IsDead.Value));
+
+            entity.AddMustSelfRelease(mustSelfRelease);
+        }
+
+        private void AddProjectileSystems(Entity entity)
+        {
+            entity
+                .AddSystem(new ProjectileFlightSystem(_waveProviderService))
+                .AddSystem(new RigidbodyMovementSystem())
+                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
         }
 
         private void AddMineComponents(Entity entity, MineConfig config)
@@ -142,16 +255,27 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
         {
             entity
                 .AddInDeathProcess()
-                .AddDeathProcessInitialTime(new ReactiveVariable<float>(deathProcessTime))
+                .AddDeathProcessInitialTime(
+                    new ReactiveVariable<float>(deathProcessTime))
                 .AddDeathProcessCurrentTime();
 
-            entity.MustDie.Add(
-                new FuncCondition(() => entity.HasExploded.Value));
+            ICompositeCondition canFinishDeath =
+                new CompositeCondition(LogicOperations.Or)
+                    .Add(new FuncCondition(() =>
+                        entity.InDeathProcess.Value == false));
+
+            if (entity.TryGetHasExploded(out ReactiveVariable<bool> hasExploded))
+            {
+                entity.MustDie.Add(
+                    new FuncCondition(() => hasExploded.Value));
+
+                canFinishDeath.Add(
+                    new FuncCondition(() => hasExploded.Value));
+            }
 
             ICompositeCondition mustSelfRelease = new CompositeCondition()
                 .Add(new FuncCondition(() => entity.IsDead.Value))
-                .Add(new FuncCondition(() =>
-                    entity.InDeathProcess.Value == false || entity.HasExploded.Value));
+                .Add(canFinishDeath);
 
             entity.AddMustSelfRelease(mustSelfRelease);
         }
