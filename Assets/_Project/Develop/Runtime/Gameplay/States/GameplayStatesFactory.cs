@@ -1,15 +1,19 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
+using Assets._Project.Develop.Runtime.Configs.Meta.PermanentAbilities;
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.PermanentAbilities;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Placement;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Gameplay.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Meta.Features.GameStats;
+using Assets._Project.Develop.Runtime.Meta.Features.PermanentAbilities;
 using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using Assets._Project.Develop.Runtime.UI.Gameplay;
 using Assets._Project.Develop.Runtime.Utilities.Conditions;
+using Assets._Project.Develop.Runtime.Utilities.ConfigsManagement;
 using Assets._Project.Develop.Runtime.Utilities.CoroutinesManagement;
 using Assets._Project.Develop.Runtime.Utilities.DataManagement.DataProviders;
 using Assets._Project.Develop.Runtime.Utilities.SceneManagement;
@@ -137,7 +141,22 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
                 _container.Resolve<GroundClickService>(),
                 _container.Resolve<ExplosionService>(),
                 _container.Resolve<LevelConfig>().PlayerExplosionConfig,
+                CreateRunAbilities(),
                 building);
+        }
+
+        private RunAbilities CreateRunAbilities()
+        {
+            PermanentAbilitiesService permanentAbilitiesService =
+                _container.Resolve<PermanentAbilitiesService>();
+
+            PermanentAbilitiesConfig config = _container
+                .Resolve<ConfigsProviderService>()
+                .GetConfig<PermanentAbilitiesConfig>();
+
+            return new RunAbilities(
+                permanentAbilitiesService,
+                config);
         }
 
         private RestState CreateRestState()

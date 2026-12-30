@@ -14,6 +14,8 @@ namespace Assets._Project.Develop.Runtime.UI.MainMenu
         private readonly MainMenuScreenView _screen;
 
         private readonly ProjectPresentersFactory _projectPresentersFactory;
+        private readonly MainMenuPopupService _mainMenuPopupService;
+
         private readonly SceneSwitcherService _sceneSwitcherService;
         private readonly ICoroutinesPerformer _coroutinesPerformer;
 
@@ -21,15 +23,19 @@ namespace Assets._Project.Develop.Runtime.UI.MainMenu
 
         private readonly List<IPresenter> _childPresenters = new();
 
+        private bool _isShopOpen;
+
         public MainMenuScreenPresenter(
             MainMenuScreenView screen,
             ProjectPresentersFactory projectPresentersFactory,
+            MainMenuPopupService mainMenuPopupService,
             SceneSwitcherService sceneSwitcherService,
             ICoroutinesPerformer coroutinesPerformer,
             LevelsListConfig levelsListConfig)
         {
             _screen = screen;
             _projectPresentersFactory = projectPresentersFactory;
+            _mainMenuPopupService = mainMenuPopupService;
             _sceneSwitcherService = sceneSwitcherService;
             _coroutinesPerformer = coroutinesPerformer;
             _levelsListConfig = levelsListConfig;
@@ -38,6 +44,7 @@ namespace Assets._Project.Develop.Runtime.UI.MainMenu
         public void Initialize()
         {
             _screen.PlayButtonClicked += OnPlayButtonClicked;
+            _screen.ShopButtonClicked += OnShopButtonClicked;
 
             CreateWallet();
             CreateGameStats();
@@ -49,6 +56,7 @@ namespace Assets._Project.Develop.Runtime.UI.MainMenu
         public void Dispose()
         {
             _screen.PlayButtonClicked -= OnPlayButtonClicked;
+            _screen.ShopButtonClicked -= OnShopButtonClicked;
 
             foreach (IPresenter presenter in _childPresenters)
                 presenter.Dispose();
@@ -74,12 +82,30 @@ namespace Assets._Project.Develop.Runtime.UI.MainMenu
 
         private void OnPlayButtonClicked()
         {
+            if (_isShopOpen)
+                return;
+
             int levelNumber = _levelsListConfig.GetRandomLevelNumber();
 
             _coroutinesPerformer.StartPerform(
                 _sceneSwitcherService.ProcessSwitchTo(
                     Scenes.Gameplay,
                     new GameplayInputArgs(levelNumber)));
+        }
+
+        private void OnShopButtonClicked()
+        {
+            if (_isShopOpen)
+                return;
+
+            _isShopOpen = true;
+
+            _mainMenuPopupService.OpenAbilityShopPopup(OnShopClosed);
+        }
+
+        private void OnShopClosed()
+        {
+            _isShopOpen = false;
         }
     }
 }

@@ -25,9 +25,17 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Explosion
 
         public void Explode(Vector3 position, ExplosionConfig config)
         {
+            Explode(position, config, config.Damage);
+        }
+
+        public void Explode(
+            Vector3 position,
+            ExplosionConfig config,
+            float damage)
+        {
             FindColliders(position, config.Radius);
 
-            ApplyDamage(config.Damage);
+            ApplyDamage(damage);
 
             Exploded?.Invoke(position, config);
         }
@@ -46,7 +54,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Explosion
                 if (_collidersBuffer.Count < _collidersBuffer.Items.Length)
                     return;
 
-                _collidersBuffer.Items = new Collider[_collidersBuffer.Items.Length * 2];
+                _collidersBuffer.Items =
+                    new Collider[_collidersBuffer.Items.Length * 2];
             }
         }
 

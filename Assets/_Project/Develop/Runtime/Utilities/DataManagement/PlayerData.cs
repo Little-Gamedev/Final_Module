@@ -1,4 +1,5 @@
-﻿using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
+﻿using Assets._Project.Develop.Runtime.Meta.Features.PermanentAbilities;
+using Assets._Project.Develop.Runtime.Meta.Features.Wallet;
 using System.Collections.Generic;
 
 namespace Assets._Project.Develop.Runtime.Utilities.DataManagement
@@ -9,5 +10,7 @@ namespace Assets._Project.Develop.Runtime.Utilities.DataManagement
 
         public int Wins;
         public int Losses;
+
+        public List<PermanentAbilityTypes> PurchasedAbilities = new();
     }
 }

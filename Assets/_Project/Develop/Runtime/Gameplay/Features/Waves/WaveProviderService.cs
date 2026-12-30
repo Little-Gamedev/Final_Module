@@ -46,7 +46,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
             if (_currentWave != null)
                 CleanupCurrent();
 
-            WaveConfig waveConfig = _levelConfig.WaveConfigs[_currentWaveNumber.Value];
+            WaveConfig waveConfig =
+                _levelConfig.WaveConfigs[_currentWaveNumber.Value];
 
             _currentWave = _wavesFactory.Create(waveConfig, building);
 
@@ -54,7 +55,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
             _currentWaveNumber.Value++;
         }
 
-        public void StartCurrent()
+        public void StartCurrent(Action<Entity, int> onEnemySpawned = null)
         {
             if (_currentWave == null)
                 throw new InvalidOperationException("Волна не выбрана");
@@ -62,9 +63,10 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
             if (_currentWave.InProcess || _waveCompletedDisposable != null)
                 throw new InvalidOperationException("Волна уже была запущена");
 
-            _waveCompletedDisposable = _currentWave.Completed.Subscribe(OnWaveCompleted);
+            _waveCompletedDisposable =
+                _currentWave.Completed.Subscribe(OnWaveCompleted);
 
-            _currentWave.Start();
+            _currentWave.Start(onEnemySpawned);
         }
 
         public void UpdateCurrent(float deltaTime)

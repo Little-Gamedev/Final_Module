@@ -42,14 +42,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
 
         public int AliveEnemiesCount => _aliveEnemies.Count;
 
-        public void Start()
+        public void Start(Action<Entity, int> onEnemySpawned = null)
         {
             if (_inProcess)
                 throw new InvalidOperationException("Волна уже запущена");
 
             ValidateConfig();
 
-            SpawnEnemies();
+            SpawnEnemies(onEnemySpawned);
 
             _inProcess = true;
         }
@@ -101,7 +101,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
             }
         }
 
-        private void SpawnEnemies()
+        private void SpawnEnemies(Action<Entity, int> onEnemySpawned)
         {
             float angleStep = 360f / _config.EnemiesCount;
 
@@ -113,11 +113,13 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
 
                 Vector3 position = GetSpawnPosition(angle);
 
-                SpawnEnemy(position, enemyConfig);
+                Entity enemy = SpawnEnemy(position, enemyConfig);
+
+                onEnemySpawned?.Invoke(enemy, i);
             }
         }
 
-        private void SpawnEnemy(Vector3 position, EntityConfig config)
+        private Entity SpawnEnemy(Vector3 position, EntityConfig config)
         {
             Entity enemy = _enemiesFactory.Create(
                 position,
@@ -128,6 +130,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Features.Waves
                 (oldValue, newValue) => OnEnemyDeathChanged(enemy, newValue));
 
             _aliveEnemies.Add(enemy, subscription);
+
+            return enemy;
         }
 
         private Vector3 GetSpawnPosition(float angle)

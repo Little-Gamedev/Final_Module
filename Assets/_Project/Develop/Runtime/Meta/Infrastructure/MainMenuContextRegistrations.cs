@@ -13,12 +13,15 @@ namespace Assets._Project.Develop.Runtime.Meta.Infrastructure
             container.RegisterAsSingle(CreateMainMenuUIRoot).NonLazy();
 
             container.RegisterAsSingle(CreateMainMenuPresentersFactory);
+            container.RegisterAsSingle(CreateMainMenuPopupService);
+
             container.RegisterAsSingle(CreateMainMenuScreenPresenter).NonLazy();
         }
 
         private static UIRoot CreateMainMenuUIRoot(DIContainer container)
         {
-            ResourcesAssetsLoader resourcesAssetsLoader = container.Resolve<ResourcesAssetsLoader>();
+            ResourcesAssetsLoader resourcesAssetsLoader =
+                container.Resolve<ResourcesAssetsLoader>();
 
             UIRoot mainMenuUIRootPrefab = resourcesAssetsLoader
                 .Load<UIRoot>("UI/MainMenu/MainMenuUIRoot");
@@ -26,18 +29,31 @@ namespace Assets._Project.Develop.Runtime.Meta.Infrastructure
             return Object.Instantiate(mainMenuUIRootPrefab);
         }
 
-        private static MainMenuPresentersFactory CreateMainMenuPresentersFactory(DIContainer container)
+        private static MainMenuPresentersFactory CreateMainMenuPresentersFactory(
+            DIContainer container)
         {
             return new MainMenuPresentersFactory(container);
         }
 
-        private static MainMenuScreenPresenter CreateMainMenuScreenPresenter(DIContainer container)
+        private static MainMenuPopupService CreateMainMenuPopupService(
+            DIContainer container)
+        {
+            return new MainMenuPopupService(
+                container.Resolve<ViewsFactory>(),
+                container.Resolve<UIRoot>(),
+                container.Resolve<MainMenuPresentersFactory>());
+        }
+
+        private static MainMenuScreenPresenter CreateMainMenuScreenPresenter(
+            DIContainer container)
         {
             UIRoot uiRoot = container.Resolve<UIRoot>();
 
             MainMenuScreenView view = container
                 .Resolve<ViewsFactory>()
-                .Create<MainMenuScreenView>(ViewIDs.MainMenuScreenView, uiRoot.HUDLayer);
+                .Create<MainMenuScreenView>(
+                    ViewIDs.MainMenuScreenView,
+                    uiRoot.HUDLayer);
 
             MainMenuScreenPresenter presenter = container
                 .Resolve<MainMenuPresentersFactory>()

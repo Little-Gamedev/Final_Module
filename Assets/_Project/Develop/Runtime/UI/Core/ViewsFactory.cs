@@ -10,15 +10,20 @@ namespace Assets._Project.Develop.Runtime.UI.Core
     {
         private readonly ResourcesAssetsLoader _resourcesAssetsLoader;
 
-        private readonly Dictionary<string, string> _viewIDToResourcesPath = new Dictionary<string, string>()
-        {
-            { ViewIDs.CurrencyView, "UI/Wallet/CurrencyView" },
-            { ViewIDs.MainMenuScreenView, "UI/MainMenu/MainMenuScreenView" },
-            { ViewIDs.GameplayScreenView, "UI/Gameplay/GameplayScreenView" },
+        private readonly Dictionary<string, string> _viewIDToResourcesPath =
+            new Dictionary<string, string>()
+            {
+                { ViewIDs.CurrencyView, "UI/Wallet/CurrencyView" },
 
-            { ViewIDs.WinPopup, "UI/Gameplay/ResultsPopup/WinPopup" },
-            { ViewIDs.DefeatPopup, "UI/Gameplay/ResultsPopup/DefeatPopup" },
-        };
+                { ViewIDs.MainMenuScreenView, "UI/MainMenu/MainMenuScreenView" },
+                { ViewIDs.GameplayScreenView, "UI/Gameplay/GameplayScreenView" },
+
+                { ViewIDs.WinPopup, "UI/Gameplay/ResultsPopup/WinPopup" },
+                { ViewIDs.DefeatPopup, "UI/Gameplay/ResultsPopup/DefeatPopup" },
+
+                { ViewIDs.AbilityShopPopup, "UI/MainMenu/AbilitiesShop/AbilityShopPopup" },
+                { ViewIDs.AbilityShopItemView, "UI/MainMenu/AbilitiesShop/AbilityShopItemView" }
+            };
 
         public ViewsFactory(ResourcesAssetsLoader resourcesAssetsLoader)
         {
@@ -29,7 +34,8 @@ namespace Assets._Project.Develop.Runtime.UI.Core
             where TView : MonoBehaviour, IView
         {
             if (_viewIDToResourcesPath.TryGetValue(viewID, out string resourcePath) == false)
-                throw new ArgumentException($"Не задан путь в Resources для {typeof(TView)}, ID: {viewID}");
+                throw new ArgumentException(
+                    $"Не задан путь в Resources для {typeof(TView)}, ID: {viewID}");
 
             GameObject prefab = _resourcesAssetsLoader.Load<GameObject>(resourcePath);
 
@@ -38,7 +44,8 @@ namespace Assets._Project.Develop.Runtime.UI.Core
             TView view = instance.GetComponent<TView>();
 
             if (view == null)
-                throw new InvalidOperationException($"На префабе {resourcePath} нет компонента {typeof(TView)}");
+                throw new InvalidOperationException(
+                    $"На префабе {resourcePath} нет компонента {typeof(TView)}");
 
             return view;
         }

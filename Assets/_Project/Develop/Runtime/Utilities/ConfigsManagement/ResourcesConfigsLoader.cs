@@ -1,4 +1,5 @@
 ﻿using Assets._Project.Develop.Runtime.Configs.Gameplay.Levels;
+using Assets._Project.Develop.Runtime.Configs.Meta.PermanentAbilities;
 using Assets._Project.Develop.Runtime.Configs.Meta.Wallet;
 using Assets._Project.Develop.Runtime.Utilities.AssetsManagement;
 using System;
@@ -12,13 +13,16 @@ namespace Assets._Project.Develop.Runtime.Utilities.ConfigsManagement
     {
         private readonly ResourcesAssetsLoader _resources;
 
-        private readonly Dictionary<Type, string> _configsResourcesPaths = new Dictionary<Type, string>()
-        {
-            { typeof(StartWalletConfig), "Configs/Meta/Wallet/StartWalletConfig" },
-            { typeof(CurrencyIconsConfig), "Configs/Meta/Wallet/CurrencyIconsConfig" },
+        private readonly Dictionary<Type, string> _configsResourcesPaths =
+            new Dictionary<Type, string>()
+            {
+                { typeof(StartWalletConfig), "Configs/Meta/Wallet/StartWalletConfig" },
+                { typeof(CurrencyIconsConfig), "Configs/Meta/Wallet/CurrencyIconsConfig" },
 
-            { typeof(LevelsListConfig), "Configs/Gameplay/Levels/LevelsListConfig" },
-        };
+                { typeof(PermanentAbilitiesConfig), "Configs/Meta/PermanentAbilities/PermanentAbilitiesConfig" },
+
+                { typeof(LevelsListConfig), "Configs/Gameplay/Levels/LevelsListConfig" },
+            };
 
         public ResourcesConfigsLoader(ResourcesAssetsLoader resources)
         {
@@ -31,7 +35,9 @@ namespace Assets._Project.Develop.Runtime.Utilities.ConfigsManagement
 
             foreach (KeyValuePair<Type, string> configResourcesPath in _configsResourcesPaths)
             {
-                ScriptableObject config = _resources.Load<ScriptableObject>(configResourcesPath.Value);
+                ScriptableObject config =
+                    _resources.Load<ScriptableObject>(configResourcesPath.Value);
+
                 loadedConfigs.Add(configResourcesPath.Key, config);
 
                 yield return null;
