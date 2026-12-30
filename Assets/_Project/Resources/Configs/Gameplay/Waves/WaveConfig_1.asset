@@ -12,5 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1e10eba9286d0e428205abe815477d2, type: 3}
   m_Name: WaveConfig_1
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.Configs.Gameplay.Waves.WaveConfig
-  <EnemiesCount>k__BackingField: 3
   <SpawnRadius>k__BackingField: 10
+  _enemyConfigs:
+  - {fileID: 11400000, guid: a2e7341a020f77046a92625b95231c58, type: 2}
+  - {fileID: 11400000, guid: 9b9ddc97c7215654eb47836a0d3424b8, type: 2}
+  - {fileID: 11400000, guid: 9b9ddc97c7215654eb47836a0d3424b8, type: 2}

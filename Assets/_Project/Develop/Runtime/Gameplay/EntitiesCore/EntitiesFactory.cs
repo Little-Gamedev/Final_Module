@@ -55,6 +55,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 
             _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
 
+            entity.AddIsEnemy();
+
             AddHealthComponents(entity, config.MaxHealth);
             AddMovementComponents(entity, config.MoveSpeed);
             AddRotationComponents(entity, config.RotationSpeed);
@@ -74,6 +76,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             Entity entity = CreateEmpty();
 
             _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            entity.AddIsEnemy();
 
             AddHealthComponents(entity, config.MaxHealth);
             AddMovementComponents(entity, config.MoveSpeed);
@@ -101,6 +105,30 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 
             AddMineComponents(entity, config);
             AddMineSystems(entity);
+
+            return entity;
+        }
+
+        public Entity CreateTurret(Vector3 position, TurretConfig config)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            entity.AddIsDead();
+
+            AddRotationComponents(entity, config.RotationSpeed);
+
+            AddShootingComponents(
+                entity,
+                null,
+                config.ProjectileDamage,
+                config.ProjectileSpeed,
+                config.AttackInterval);
+
+            entity.AddSystem(new RigidbodyRotationSystem());
+
+            AddShootingSystems(entity);
 
             return entity;
         }
