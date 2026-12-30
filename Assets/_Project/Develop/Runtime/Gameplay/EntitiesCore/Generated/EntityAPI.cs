@@ -313,6 +313,13 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Attack.ShootRequest() { Value = value });
 		}
 
+		public Assets._Project.Develop.Runtime.Gameplay.Features.Enemies.IsEnemy IsEnemyC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.Enemies.IsEnemy>();
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddIsEnemy()
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Enemies.IsEnemy() );
+		}
+
 		public Assets._Project.Develop.Runtime.Gameplay.Features.Explosion.ExplosionDamage ExplosionDamageC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.Explosion.ExplosionDamage>();
 
 		public Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single> ExplosionDamage => ExplosionDamageC.Value;
