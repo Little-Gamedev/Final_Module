@@ -2,6 +2,7 @@
 {
     public enum CurrencyTypes
     {
-        Gold,
+        Gold = 0,
+        Diamond = 1
     }
 }

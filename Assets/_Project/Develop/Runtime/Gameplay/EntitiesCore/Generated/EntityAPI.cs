@@ -846,5 +846,105 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
 			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.Sensors.ContactsDetectingMask() { Value = value });
 		}
 
+		public Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamage ToxicPuddleDamageC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamage>();
+
+		public System.Single ToxicPuddleDamage => ToxicPuddleDamageC.Value;
+
+		public bool TryGetToxicPuddleDamage(out System.Single value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamage component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(System.Single);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleDamage(System.Single value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamage() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageCurrentTime ToxicPuddleDamageCurrentTimeC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageCurrentTime>();
+
+		public Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single> ToxicPuddleDamageCurrentTime => ToxicPuddleDamageCurrentTimeC.Value;
+
+		public bool TryGetToxicPuddleDamageCurrentTime(out Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single> value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageCurrentTime component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single>);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleDamageCurrentTime()
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageCurrentTime() { Value = new Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single>() });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleDamageCurrentTime(Assets._Project.Develop.Runtime.Utilities.Reactive.ReactiveVariable<System.Single> value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageCurrentTime() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageInterval ToxicPuddleDamageIntervalC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageInterval>();
+
+		public System.Single ToxicPuddleDamageInterval => ToxicPuddleDamageIntervalC.Value;
+
+		public bool TryGetToxicPuddleDamageInterval(out System.Single value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageInterval component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(System.Single);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleDamageInterval(System.Single value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleDamageInterval() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleRadius ToxicPuddleRadiusC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleRadius>();
+
+		public System.Single ToxicPuddleRadius => ToxicPuddleRadiusC.Value;
+
+		public bool TryGetToxicPuddleRadius(out System.Single value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleRadius component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(System.Single);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleRadius(System.Single value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleRadius() { Value = value });
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleWaveNumber ToxicPuddleWaveNumberC => GetComponent<Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleWaveNumber>();
+
+		public System.Int32 ToxicPuddleWaveNumber => ToxicPuddleWaveNumberC.Value;
+
+		public bool TryGetToxicPuddleWaveNumber(out System.Int32 value)
+		{
+			bool result = TryGetComponent(out Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleWaveNumber component);
+			if (result)
+				value = component.Value;
+			else
+				value = default(System.Int32);
+			return result;
+		}
+
+		public Assets._Project.Develop.Runtime.Gameplay.EntitiesCore.Entity AddToxicPuddleWaveNumber(System.Int32 value)
+		{
+			return AddComponent(new Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles.ToxicPuddleWaveNumber() { Value = value });
+		}
+
 	}
 }

@@ -24,6 +24,7 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
 
         public WinPopupPresenter OpenWinPopup(
             int goldReward,
+            int diamondReward,
             Action closedCallback = null)
         {
             WinPopupView view = ViewsFactory.Create<WinPopupView>(
@@ -31,7 +32,10 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay
                 PopupLayer);
 
             WinPopupPresenter popup = _gameplayPresentersFactory
-                .CreateWinPopupPresenter(view, goldReward);
+                .CreateWinPopupPresenter(
+                    view,
+                    goldReward,
+                    diamondReward);
 
             OnPopupCreated(popup, view, closedCallback);
 

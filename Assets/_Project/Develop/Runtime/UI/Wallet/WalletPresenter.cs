@@ -2,6 +2,7 @@
 using Assets._Project.Develop.Runtime.UI.CommonViews;
 using Assets._Project.Develop.Runtime.UI.Core;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Assets._Project.Develop.Runtime.UI.Wallet
 {
@@ -30,16 +31,7 @@ namespace Assets._Project.Develop.Runtime.UI.Wallet
         public void Initialize()
         {
             foreach (CurrencyTypes currencyType in _walletService.AvailableCurrencies)
-            {
-                IconTextView currencyView = _viewsFactory.Create<IconTextView>(ViewIDs.CurrencyView);
-
-                _view.Add(currencyView);
-
-                CurrencyPresenter currencyPresenter = _presentersFactory.CreateCurrencyPresenter(currencyView, currencyType);
-
-                currencyPresenter.Initialize();
-                _currencyPresenters.Add(currencyPresenter);
-            }
+                CreateCurrency(currencyType);
         }
 
         public void Dispose()
@@ -49,10 +41,31 @@ namespace Assets._Project.Develop.Runtime.UI.Wallet
                 currencyPresenter.Dispose();
 
                 _view.Remove(currencyPresenter.View);
+
                 _viewsFactory.Release(currencyPresenter.View);
             }
 
             _currencyPresenters.Clear();
+        }
+
+        private void CreateCurrency(CurrencyTypes currencyType)
+        {
+            IconTextView currencyView =
+                _viewsFactory.Create<IconTextView>(ViewIDs.CurrencyView);
+
+            _view.Add(currencyView);
+
+            if (currencyType == CurrencyTypes.Diamond)
+                currencyView.SetIconColor(Color.white);
+
+            CurrencyPresenter currencyPresenter =
+                _presentersFactory.CreateCurrencyPresenter(
+                    currencyView,
+                    currencyType);
+
+            currencyPresenter.Initialize();
+
+            _currencyPresenters.Add(currencyPresenter);
         }
     }
 }

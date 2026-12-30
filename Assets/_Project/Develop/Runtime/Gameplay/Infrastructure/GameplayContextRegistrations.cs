@@ -5,7 +5,7 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.AI;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Enemies;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
-using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Placement;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Gameplay.States;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
@@ -46,7 +46,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             container.RegisterAsSingle(CreateExplosionService);
             container.RegisterAsSingle(CreateExplosionEffectsService).NonLazy();
 
-            container.RegisterAsSingle(CreateMinePlacementService);
+            container.RegisterAsSingle(CreatePlacementService);
 
             container.RegisterAsSingle(CreateGameplayStatesFactory);
             container.RegisterAsSingle(CreateGameplayStatesContext);
@@ -58,7 +58,9 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             container.RegisterAsSingle(CreateGameplayScreenPresenter).NonLazy();
         }
 
-        private static LevelConfig GetLevelConfig(DIContainer container, GameplayInputArgs args)
+        private static LevelConfig GetLevelConfig(
+            DIContainer container,
+            GameplayInputArgs args)
         {
             LevelsListConfig levelsListConfig = container
                 .Resolve<ConfigsProviderService>()
@@ -74,29 +76,34 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             return new DesktopInput();
         }
 
-        private static GroundClickService CreateGroundClickService(DIContainer container)
+        private static GroundClickService CreateGroundClickService(
+            DIContainer container)
         {
             return new GroundClickService(
                 container.Resolve<IInputService>(),
                 Camera.main);
         }
 
-        private static EntitiesFactory CreateEntitiesFactory(DIContainer container)
+        private static EntitiesFactory CreateEntitiesFactory(
+            DIContainer container)
         {
             return new EntitiesFactory(container);
         }
 
-        private static EntitiesLifeContext CreateEntitiesLifeContext(DIContainer container)
+        private static EntitiesLifeContext CreateEntitiesLifeContext(
+            DIContainer container)
         {
             return new EntitiesLifeContext();
         }
 
-        private static CollidersRegistryService CreateCollidersRegistryService(DIContainer container)
+        private static CollidersRegistryService CreateCollidersRegistryService(
+            DIContainer container)
         {
             return new CollidersRegistryService();
         }
 
-        private static MonoEntitiesFactory CreateMonoEntitiesFactory(DIContainer container)
+        private static MonoEntitiesFactory CreateMonoEntitiesFactory(
+            DIContainer container)
         {
             return new MonoEntitiesFactory(
                 container.Resolve<ResourcesAssetsLoader>(),
@@ -104,60 +111,71 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
                 container.Resolve<CollidersRegistryService>());
         }
 
-        private static BrainsFactory CreateBrainsFactory(DIContainer container)
+        private static BrainsFactory CreateBrainsFactory(
+            DIContainer container)
         {
             return new BrainsFactory(container);
         }
 
-        private static AIBrainsContext CreateAIBrainsContext(DIContainer container)
+        private static AIBrainsContext CreateAIBrainsContext(
+            DIContainer container)
         {
             return new AIBrainsContext();
         }
 
-        private static EnemiesFactory CreateEnemiesFactory(DIContainer container)
+        private static EnemiesFactory CreateEnemiesFactory(
+            DIContainer container)
         {
             return new EnemiesFactory(container);
         }
 
-        private static WavesFactory CreateWavesFactory(DIContainer container)
+        private static WavesFactory CreateWavesFactory(
+            DIContainer container)
         {
             return new WavesFactory(container);
         }
 
-        private static WaveProviderService CreateWaveProviderService(DIContainer container)
+        private static WaveProviderService CreateWaveProviderService(
+            DIContainer container)
         {
             return new WaveProviderService(
                 container.Resolve<LevelConfig>(),
                 container.Resolve<WavesFactory>());
         }
 
-        private static ExplosionService CreateExplosionService(DIContainer container)
+        private static ExplosionService CreateExplosionService(
+            DIContainer container)
         {
             return new ExplosionService(
                 container.Resolve<CollidersRegistryService>());
         }
 
-        private static ExplosionEffectsService CreateExplosionEffectsService(DIContainer container)
+        private static ExplosionEffectsService CreateExplosionEffectsService(
+            DIContainer container)
         {
             return new ExplosionEffectsService(
                 container.Resolve<ExplosionService>());
         }
 
-        private static MinePlacementService CreateMinePlacementService(DIContainer container)
+        private static PlacementService CreatePlacementService(
+            DIContainer container)
         {
-            return new MinePlacementService(
+            return new PlacementService(
                 container.Resolve<EntitiesFactory>(),
                 container.Resolve<EntitiesLifeContext>(),
+                container.Resolve<BrainsFactory>(),
                 container.Resolve<WalletService>(),
-                container.Resolve<LevelConfig>().MineConfig);
+                container.Resolve<LevelConfig>());
         }
 
-        private static GameplayStatesFactory CreateGameplayStatesFactory(DIContainer container)
+        private static GameplayStatesFactory CreateGameplayStatesFactory(
+            DIContainer container)
         {
             return new GameplayStatesFactory(container);
         }
 
-        private static GameplayStatesContext CreateGameplayStatesContext(DIContainer container)
+        private static GameplayStatesContext CreateGameplayStatesContext(
+            DIContainer container)
         {
             return new GameplayStatesContext(
                 container.Resolve<GameplayStatesFactory>());
@@ -165,7 +183,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
 
         private static UIRoot CreateGameplayUIRoot(DIContainer container)
         {
-            ResourcesAssetsLoader resourcesAssetsLoader = container.Resolve<ResourcesAssetsLoader>();
+            ResourcesAssetsLoader resourcesAssetsLoader =
+                container.Resolve<ResourcesAssetsLoader>();
 
             UIRoot gameplayUIRootPrefab = resourcesAssetsLoader
                 .Load<UIRoot>("UI/Gameplay/GameplayUIRoot");
@@ -173,12 +192,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
             return Object.Instantiate(gameplayUIRootPrefab);
         }
 
-        private static GameplayPresentersFactory CreateGameplayPresentersFactory(DIContainer container)
+        private static GameplayPresentersFactory CreateGameplayPresentersFactory(
+            DIContainer container)
         {
             return new GameplayPresentersFactory(container);
         }
 
-        private static GameplayPopupService CreateGameplayPopupService(DIContainer container)
+        private static GameplayPopupService CreateGameplayPopupService(
+            DIContainer container)
         {
             return new GameplayPopupService(
                 container.Resolve<ViewsFactory>(),
@@ -186,7 +207,8 @@ namespace Assets._Project.Develop.Runtime.Gameplay.Infrastructure
                 container.Resolve<GameplayPresentersFactory>());
         }
 
-        private static GameplayScreenPresenter CreateGameplayScreenPresenter(DIContainer container)
+        private static GameplayScreenPresenter CreateGameplayScreenPresenter(
+            DIContainer container)
         {
             UIRoot uiRoot = container.Resolve<UIRoot>();
 

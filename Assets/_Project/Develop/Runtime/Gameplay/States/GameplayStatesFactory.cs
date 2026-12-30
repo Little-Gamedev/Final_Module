@@ -2,7 +2,7 @@
 using Assets._Project.Develop.Runtime.Gameplay.EntitiesCore;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Explosion;
 using Assets._Project.Develop.Runtime.Gameplay.Features.InputFeature;
-using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
+using Assets._Project.Develop.Runtime.Gameplay.Features.Placement;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Gameplay.Infrastructure;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
@@ -144,16 +144,19 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
         {
             return new RestState(
                 _container.Resolve<GroundClickService>(),
-                _container.Resolve<MinePlacementService>());
+                _container.Resolve<PlacementService>());
         }
 
         private WinState CreateWinState()
         {
+            LevelConfig levelConfig = _container.Resolve<LevelConfig>();
+
             return new WinState(
                 _container.Resolve<IInputService>(),
                 _container.Resolve<GameStatsService>(),
                 _container.Resolve<WalletService>(),
-                _container.Resolve<LevelConfig>().VictoryGoldReward,
+                levelConfig.VictoryGoldReward,
+                levelConfig.VictoryDiamondReward,
                 _container.Resolve<PlayerDataProvider>(),
                 _container.Resolve<SceneSwitcherService>(),
                 _container.Resolve<ICoroutinesPerformer>(),

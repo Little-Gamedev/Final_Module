@@ -15,12 +15,14 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
         private readonly GameplayPopupService _popupService;
 
         private readonly int _goldReward;
+        private readonly int _diamondReward;
 
         public WinState(
             IInputService inputService,
             GameStatsService gameStatsService,
             WalletService walletService,
             int goldReward,
+            int diamondReward,
             PlayerDataProvider playerDataProvider,
             SceneSwitcherService sceneSwitcherService,
             ICoroutinesPerformer coroutinesPerformer,
@@ -34,6 +36,7 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _gameStatsService = gameStatsService;
             _walletService = walletService;
             _goldReward = goldReward;
+            _diamondReward = diamondReward;
             _popupService = popupService;
         }
 
@@ -42,12 +45,15 @@ namespace Assets._Project.Develop.Runtime.Gameplay.States
             _gameStatsService.AddWin();
 
             _walletService.Add(CurrencyTypes.Gold, _goldReward);
+
+            _walletService.Add(CurrencyTypes.Diamond, _diamondReward);
         }
 
         protected override void ShowPopup()
         {
             _popupService.OpenWinPopup(
                 _goldReward,
+                _diamondReward,
                 ReturnToMainMenu);
         }
     }

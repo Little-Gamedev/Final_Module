@@ -11,7 +11,9 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay.ResultsPopups
         public event Action ContinueClicked;
 
         [SerializeField] private TMP_Text _title;
-        [SerializeField] private TMP_Text _rewardText;
+
+        [SerializeField] private TMP_Text _goldRewardText;
+        [SerializeField] private TMP_Text _diamondRewardText;
 
         [SerializeField] private Transform _trophy;
 
@@ -20,9 +22,11 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay.ResultsPopups
             _title.text = title;
         }
 
-        public void SetReward(int reward)
+        public void SetReward(int goldReward, int diamondReward)
         {
-            _rewardText.text = $"+{reward} золота";
+            _goldRewardText.text = $"+{goldReward} золота";
+
+            _diamondRewardText.text = $"+{diamondReward} алмазов";
         }
 
         public void OnContinueClick()

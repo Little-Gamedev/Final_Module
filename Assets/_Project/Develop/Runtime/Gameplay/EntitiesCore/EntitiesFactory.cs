@@ -9,6 +9,7 @@ using Assets._Project.Develop.Runtime.Gameplay.Features.LifeCycle;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Mines;
 using Assets._Project.Develop.Runtime.Gameplay.Features.MovementFeature;
 using Assets._Project.Develop.Runtime.Gameplay.Features.RotationFeature;
+using Assets._Project.Develop.Runtime.Gameplay.Features.ToxicPuddles;
 using Assets._Project.Develop.Runtime.Gameplay.Features.Waves;
 using Assets._Project.Develop.Runtime.Infrastructure.DI;
 using Assets._Project.Develop.Runtime.Utilities;
@@ -133,6 +134,27 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             return entity;
         }
 
+        public Entity CreateToxicPuddle(
+            Vector3 position,
+            ToxicPuddleConfig config)
+        {
+            Entity entity = CreateEmpty();
+
+            _monoEntitiesFactory.Create(entity, position, config.PrefabPath);
+
+            float diameter = config.Radius * 2;
+
+            entity.Transform.localScale = new Vector3(
+                diameter,
+                1,
+                diameter);
+
+            AddToxicPuddleComponents(entity, config);
+            AddToxicPuddleSystems(entity);
+
+            return entity;
+        }
+
         public Entity CreateProjectile(
             Vector3 position,
             Entity target,
@@ -244,6 +266,40 @@ namespace Assets._Project.Develop.Runtime.Gameplay.EntitiesCore
             entity
                 .AddSystem(new MineDetectionSystem(_collidersRegistryService))
                 .AddSystem(new MineExplosionSystem(_explosionService))
+                .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
+        }
+
+        private void AddToxicPuddleComponents(
+            Entity entity,
+            ToxicPuddleConfig config)
+        {
+            int waveNumber = _waveProviderService.CurrentWaveNumber.Value + 1;
+
+            entity
+                .AddToxicPuddleRadius(config.Radius)
+                .AddToxicPuddleDamage(config.Damage)
+
+                .AddToxicPuddleDamageInterval(config.DamageInterval)
+                .AddToxicPuddleDamageCurrentTime()
+
+                .AddToxicPuddleWaveNumber(waveNumber);
+
+            ICompositeCondition mustSelfRelease = new CompositeCondition()
+                .Add(new FuncCondition(() =>
+                    _waveProviderService.CurrentWaveNumber.Value >=
+                    entity.ToxicPuddleWaveNumber))
+                .Add(new FuncCondition(() =>
+                    _waveProviderService.InProcess == false));
+
+            entity.AddMustSelfRelease(mustSelfRelease);
+        }
+
+        private void AddToxicPuddleSystems(Entity entity)
+        {
+            entity
+                .AddSystem(new ToxicPuddleDamageSystem(
+                    _entitiesLifeContext,
+                    _waveProviderService))
                 .AddSystem(new SelfReleaseSystem(_entitiesLifeContext));
         }
 

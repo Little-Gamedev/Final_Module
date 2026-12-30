@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: LevelConfig_2
   m_EditorClassIdentifier: Assembly-CSharp::Assets._Project.Develop.Runtime.Configs.Gameplay.Levels.LevelConfig
   <BuildingHealth>k__BackingField: 150
-  <EnemyConfig>k__BackingField: {fileID: 11400000, guid: 9b9ddc97c7215654eb47836a0d3424b8, type: 2}
   <PlayerExplosionConfig>k__BackingField: {fileID: 11400000, guid: 0e0082ad9012dd041bc1174dda78111d, type: 2}
   <MineConfig>k__BackingField: {fileID: 11400000, guid: 1e28aa7d153da2b43be29e9047049737, type: 2}
+  <TurretConfig>k__BackingField: {fileID: 11400000, guid: eca45128c68f23e4090de5a980463fdd, type: 2}
+  <ToxicPuddleConfig>k__BackingField: {fileID: 11400000, guid: da6d6eac177120148b84db05be33b09e, type: 2}
   <RestDuration>k__BackingField: 3
   <VictoryGoldReward>k__BackingField: 50
   _waveConfigs:

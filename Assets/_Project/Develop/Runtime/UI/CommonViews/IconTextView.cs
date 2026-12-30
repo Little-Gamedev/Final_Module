@@ -10,8 +10,19 @@ namespace Assets._Project.Develop.Runtime.UI.CommonViews
         [SerializeField] private TMP_Text _text;
         [SerializeField] private Image _icon;
 
-        public void SetText(string text) => _text.text = text;
+        public void SetText(string text)
+        {
+            _text.text = text;
+        }
 
-        public void SetIcon(Sprite icon) => _icon.sprite = icon;
+        public void SetIcon(Sprite icon)
+        {
+            _icon.sprite = icon;
+        }
+
+        public void SetIconColor(Color color)
+        {
+            _icon.color = color;
+        }
     }
 }

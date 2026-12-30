@@ -7,14 +7,19 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay.ResultsPopups
         private const string TitleName = "ПОБЕДА!";
 
         private readonly WinPopupView _view;
+
         private readonly int _goldReward;
+        private readonly int _diamondReward;
 
         public WinPopupPresenter(
             WinPopupView view,
-            int goldReward)
+            int goldReward,
+            int diamondReward)
         {
             _view = view;
+
             _goldReward = goldReward;
+            _diamondReward = diamondReward;
         }
 
         protected override PopupViewBase PopupView => _view;
@@ -24,7 +29,10 @@ namespace Assets._Project.Develop.Runtime.UI.Gameplay.ResultsPopups
             base.Initialize();
 
             _view.SetTitle(TitleName);
-            _view.SetReward(_goldReward);
+
+            _view.SetReward(
+                _goldReward,
+                _diamondReward);
         }
 
         protected override void OnPostShow()
